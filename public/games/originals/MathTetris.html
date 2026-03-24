@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Tetris 🧱</title>
+    <script src="edu-bridge.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            background: #16213e;
+            color: #fff;
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .game-wrap {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start
+        }
+
+        canvas {
+            border-radius: 8px;
+            border: 2px solid rgba(255, 255, 255, .1)
+        }
+
+        .side {
+            width: 160px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, .06);
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center
+        }
+
+        .panel h3 {
+            font-size: .85em;
+            color: #aaa;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px
+        }
+
+        .panel .val {
+            font-size: 1.6em;
+            font-weight: 700
+        }
+
+        .math-box {
+            background: rgba(0, 206, 201, .1);
+            border: 2px solid #00cec9;
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center
+        }
+
+        .math-box .q {
+            font-size: 1.4em;
+            font-weight: 700;
+            margin-bottom: 8px
+        }
+
+        .math-box input {
+            width: 70px;
+            padding: 6px;
+            font-size: 1.1em;
+            border: 2px solid #00cec9;
+            border-radius: 8px;
+            background: #111;
+            color: #fff;
+            text-align: center;
+            outline: none
+        }
+
+        .math-box input:focus {
+            box-shadow: 0 0 10px rgba(0, 206, 201, .4)
+        }
+
+        .math-box button {
+            margin-left: 6px;
+            padding: 6px 14px;
+            background: #00cec9;
+            border: none;
+            border-radius: 8px;
+            color: #16213e;
+            font-weight: 700;
+            cursor: pointer
+        }
+
+        .screen {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            background: rgba(10, 10, 30, .95);
+            transition: opacity .3s
+        }
+
+        .screen.hidden {
+            opacity: 0;
+            pointer-events: none
+        }
+
+        h1 {
+            font-size: 2.6em;
+            margin-bottom: 8px
+        }
+
+        .sub {
+            color: #888;
+            font-size: 1em;
+            margin-bottom: 24px
+        }
+
+        .btn {
+            padding: 12px 36px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all .2s;
+            margin: 5px
+        }
+
+        .btn:hover {
+            transform: scale(1.05)
+        }
+
+        .btn-play {
+            background: linear-gradient(135deg, #00cec9, #0984e3);
+            color: #fff
+        }
+
+        .btn-easy {
+            background: linear-gradient(135deg, #55efc4, #00b894);
+            color: #16213e
+        }
+
+        .btn-med {
+            background: linear-gradient(135deg, #fdcb6e, #e17055);
+            color: #16213e
+        }
+
+        .btn-hard {
+            background: linear-gradient(135deg, #e17055, #d63031);
+            color: #fff
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            gap: 8px;
+            z-index: 5
+        }
+
+        .controls button {
+            width: 54px;
+            height: 54px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.3em;
+            background: rgba(255, 255, 255, .12);
+            color: #fff;
+            cursor: pointer
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="screen" id="titleScreen">
+        <h1>🧱 Math Tetris</h1>
+        <p class="sub">Решай примеры — блоки встают на место!</p>
+        <div>
+            <button class="btn btn-easy" onclick="startGame('easy')">Лёгкий</button>
+            <button class="btn btn-med" onclick="startGame('medium')">Средний</button>
+            <button class="btn btn-hard" onclick="startGame('hard')">Сложный</button>
+        </div>
+    </div>
+
+    <div class="screen hidden" id="gameOverScreen">
+        <h1>💀 Конец!</h1>
+        <p class="sub" id="goSub"></p>
+        <button class="btn btn-play" onclick="location.reload()">🔄 Ещё раз</button>
+    </div>
+
+    <div class="game-wrap" id="gameWrap" style="display:none">
+        <canvas id="c"></canvas>
+        <div class="side">
+            <div class="panel">
+                <h3>Счёт</h3>
+                <div class="val" id="sScore">0</div>
+            </div>
+            <div class="panel">
+                <h3>Линий</h3>
+                <div class="val" id="sLines">0</div>
+            </div>
+            <div class="panel">
+                <h3>Уровень</h3>
+                <div class="val" id="sLevel">1</div>
+            </div>
+            <div class="panel">
+                <h3>Следующий</h3><canvas id="nextC" width="80" height="80" style="margin:auto;display:block"></canvas>
+            </div>
+            <div class="math-box" id="mathBox" style="display:none">
+                <div class="q" id="mathQ">?</div>
+                <input id="mathInput" type="number" inputmode="numeric" autocomplete="off">
+                <button onclick="submitMath()">✓</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls" id="mobileCtrl">
+        <button onclick="moveP(-1)">⬅</button>
+        <button onclick="moveP(1)">➡</button>
+        <button onclick="rotatePiece()">🔄</button>
+        <button onclick="dropPiece()">⬇</button>
+    </div>
+
+    <script>
+        const COLS = 10, ROWS = 20, CELL = 28;
+        const C = document.getElementById('c'), X = C.getContext('2d');
+        C.width = COLS * CELL; C.height = ROWS * CELL;
+        const NC = document.getElementById('nextC'), NX = NC.getContext('2d');
+
+        const SHAPES = [
+            [[1, 1, 1, 1]],                      // I
+            [[1, 1], [1, 1]],                     // O
+            [[0, 1, 1], [1, 1, 0]],                // S
+            [[1, 1, 0], [0, 1, 1]],                // Z
+            [[1, 0, 0], [1, 1, 1]],                // L
+            [[0, 0, 1], [1, 1, 1]],                // J
+            [[0, 1, 0], [1, 1, 1]],                // T
+        ];
+        const COLORS = ['#00cec9', '#fdcb6e', '#55efc4', '#e17055', '#a29bfe', '#ff7675', '#74b9ff'];
+
+        let game, dropTimer;
+
+        function genMath(diff) {
+            let a, b, op, ans;
+            const max = diff === 'easy' ? 10 : diff === 'medium' ? 20 : 50;
+            const ops = ['+', '-']; if (diff !== 'easy') ops.push('×');
+            op = ops[Math.floor(Math.random() * ops.length)];
+            if (op === '+') { a = Math.floor(Math.random() * max); b = Math.floor(Math.random() * (max - a)); ans = a + b; }
+            else if (op === '-') { a = Math.floor(Math.random() * max); b = Math.floor(Math.random() * (a + 1)); ans = a - b; }
+            else { a = Math.floor(Math.random() * 10) + 1; b = Math.floor(Math.random() * 10) + 1; ans = a * b; }
+            return { q: `${a} ${op} ${b} = ?`, a: ans };
+        }
+
+        function newPiece() {
+            const i = Math.floor(Math.random() * SHAPES.length);
+            const shape = SHAPES[i].map(r => [...r]);
+            return { shape, color: COLORS[i], x: Math.floor(COLS / 2) - Math.floor(shape[0].length / 2), y: 0 };
+        }
+
+        function startGame(diff) {
+            document.getElementById('titleScreen').classList.add('hidden');
+            document.getElementById('gameWrap').style.display = 'flex';
+            if ('ontouchstart' in window) document.getElementById('mobileCtrl').style.display = 'flex';
+
+            game = {
+                diff, board: Array.from({ length: ROWS }, () => Array(COLS).fill(null)),
+                piece: newPiece(), next: newPiece(),
+                score: 0, lines: 0, level: 1,
+                speed: diff === 'easy' ? 800 : diff === 'medium' ? 600 : 400,
+                state: 'playing',
+                mathPending: false, mathTask: null,
+                clearedRows: [], flashTime: 0,
+            };
+            updateSide(); drawNext();
+            clearInterval(dropTimer);
+            dropTimer = setInterval(() => { if (game.state === 'playing' && !game.mathPending) drop(); }, game.speed);
+            draw();
+        }
+
+        function collides(shape, px, py) {
+            for (let r = 0; r < shape.length; r++)
+                for (let c = 0; c < shape[r].length; c++)
+                    if (shape[r][c]) {
+                        const nx = px + c, ny = py + r;
+                        if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+                        if (ny >= 0 && game.board[ny][nx]) return true;
+                    }
+            return false;
+        }
+
+        function lock() {
+            const p = game.piece;
+            for (let r = 0; r < p.shape.length; r++)
+                for (let c = 0; c < p.shape[r].length; c++)
+                    if (p.shape[r][c]) {
+                        const ny = p.y + r;
+                        if (ny < 0) { gameOver(); return; }
+                        game.board[ny][p.x + c] = p.color;
+                    }
+            // Check lines
+            const full = [];
+            for (let r = 0; r < ROWS; r++) {
+                if (game.board[r].every(c => c !== null)) full.push(r);
+            }
+            if (full.length > 0) {
+                // Trigger math challenge
+                game.clearedRows = full;
+                game.mathPending = true;
+                game.mathTask = EduBridge.generateTask();
+                showMath();
+                return;
+            }
+            spawnNext();
+        }
+
+        function showMath() {
+            const box = document.getElementById('mathBox');
+            box.style.display = 'block';
+            document.getElementById('mathQ').textContent = game.mathTask.question;
+            const inp = document.getElementById('mathInput');
+            if (EduBridge.config.subject === 'math') {
+                inp.type = 'number';
+            } else {
+                inp.type = 'text';
+            }
+            inp.value = ''; inp.focus();
+        }
+
+        function submitMath() {
+            if (!game || !game.mathPending) return;
+            const valInput = document.getElementById('mathInput');
+            const val = EduBridge.config.subject === 'math' ? parseInt(valInput.value) : valInput.value.trim().toLowerCase();
+            const correct = EduBridge.config.subject === 'math' ? game.mathTask.answer : game.mathTask.answer.toLowerCase();
+
+            if (val == correct) {
+                // Correct — clear rows and award points
+                const pts = [0, 100, 300, 500, 800][game.clearedRows.length] || 100;
+                game.score += pts * game.level;
+                game.lines += game.clearedRows.length;
+                game.level = Math.floor(game.lines / 10) + 1;
+                clearInterval(dropTimer);
+                const spd = Math.max(100, game.speed - game.level * 40);
+                dropTimer = setInterval(() => { if (game.state === 'playing' && !game.mathPending) drop(); }, spd);
+                // Remove rows
+                for (let r of game.clearedRows) game.board.splice(r, 1);
+                while (game.board.length < ROWS) game.board.unshift(Array(COLS).fill(null));
+                game.flashTime = 10;
+            } else {
+                // Wrong — rows stay, speed up temporarily
+                game.score = Math.max(0, game.score - 50);
+            }
+            game.mathPending = false; game.mathTask = null; game.clearedRows = [];
+            document.getElementById('mathBox').style.display = 'none';
+            spawnNext();
+            updateSide(); draw();
+        }
+
+        document.getElementById('mathInput').addEventListener('keydown', e => { if (e.key === 'Enter') submitMath(); });
+
+        function spawnNext() {
+            game.piece = game.next; game.next = newPiece();
+            if (collides(game.piece.shape, game.piece.x, game.piece.y)) gameOver();
+            drawNext();
+        }
+
+        function drop() {
+            const p = game.piece;
+            if (!collides(p.shape, p.x, p.y + 1)) { p.y++; }
+            else { lock(); }
+            draw();
+        }
+
+        function moveP(dx) {
+            if (!game || game.state !== 'playing' || game.mathPending) return;
+            const p = game.piece;
+            if (!collides(p.shape, p.x + dx, p.y)) p.x += dx;
+            draw();
+        }
+
+        function rotatePiece() {
+            if (!game || game.state !== 'playing' || game.mathPending) return;
+            const p = game.piece;
+            const rotated = p.shape[0].map((_, i) => p.shape.map(r => r[i]).reverse());
+            if (!collides(rotated, p.x, p.y)) p.shape = rotated;
+            draw();
+        }
+
+        function dropPiece() {
+            if (!game || game.state !== 'playing' || game.mathPending) return;
+            const p = game.piece;
+            while (!collides(p.shape, p.x, p.y + 1)) p.y++;
+            lock(); draw();
+        }
+
+        document.addEventListener('keydown', e => {
+            if (!game || game.state !== 'playing') return;
+            if (e.key === 'ArrowLeft') moveP(-1);
+            if (e.key === 'ArrowRight') moveP(1);
+            if (e.key === 'ArrowUp') rotatePiece();
+            if (e.key === 'ArrowDown') drop();
+            if (e.key === ' ') dropPiece();
+        });
+
+        function updateSide() {
+            document.getElementById('sScore').textContent = game.score;
+            document.getElementById('sLines').textContent = game.lines;
+            document.getElementById('sLevel').textContent = game.level;
+        }
+
+        function drawNext() {
+            NX.fillStyle = '#16213e'; NX.fillRect(0, 0, 80, 80);
+            const n = game.next;
+            const sz = 16;
+            const ox = (80 - n.shape[0].length * sz) / 2;
+            const oy = (80 - n.shape.length * sz) / 2;
+            for (let r = 0; r < n.shape.length; r++)
+                for (let c = 0; c < n.shape[r].length; c++)
+                    if (n.shape[r][c]) {
+                        NX.fillStyle = n.color;
+                        NX.beginPath(); NX.roundRect(ox + c * sz + 1, oy + r * sz + 1, sz - 2, sz - 2, 3); NX.fill();
+                    }
+        }
+
+        function draw() {
+            if (!game) return;
+            X.fillStyle = '#0f1e3d'; X.fillRect(0, 0, C.width, C.height);
+
+            // Flash
+            if (game.flashTime > 0) {
+                X.fillStyle = 'rgba(0,206,201,.15)'; X.fillRect(0, 0, C.width, C.height);
+                game.flashTime--;
+            }
+
+            // Grid
+            X.strokeStyle = 'rgba(255,255,255,.04)'; X.lineWidth = 1;
+            for (let x = 0; x <= COLS; x++) { X.beginPath(); X.moveTo(x * CELL, 0); X.lineTo(x * CELL, C.height); X.stroke(); }
+            for (let y = 0; y <= ROWS; y++) { X.beginPath(); X.moveTo(0, y * CELL); X.lineTo(C.width, y * CELL); X.stroke(); }
+
+            // Board
+            for (let r = 0; r < ROWS; r++)
+                for (let c = 0; c < COLS; c++)
+                    if (game.board[r][c]) {
+                        const highlight = game.clearedRows.includes(r);
+                        X.fillStyle = highlight ? '#fff' : game.board[r][c];
+                        X.beginPath(); X.roundRect(c * CELL + 1, r * CELL + 1, CELL - 2, CELL - 2, 4); X.fill();
+                        if (!highlight) {
+                            X.fillStyle = 'rgba(255,255,255,.15)';
+                            X.fillRect(c * CELL + 3, r * CELL + 3, CELL - 6, 3);
+                        }
+                    }
+
+            // Current piece
+            const p = game.piece;
+            for (let r = 0; r < p.shape.length; r++)
+                for (let c = 0; c < p.shape[r].length; c++)
+                    if (p.shape[r][c]) {
+                        X.fillStyle = p.color;
+                        X.beginPath(); X.roundRect((p.x + c) * CELL + 1, (p.y + r) * CELL + 1, CELL - 2, CELL - 2, 4); X.fill();
+                        X.fillStyle = 'rgba(255,255,255,.2)';
+                        X.fillRect((p.x + c) * CELL + 3, (p.y + r) * CELL + 3, CELL - 6, 3);
+                    }
+
+            // Ghost piece
+            let gy = p.y;
+            while (!collides(p.shape, p.x, gy + 1)) gy++;
+            if (gy !== p.y) {
+                for (let r = 0; r < p.shape.length; r++)
+                    for (let c = 0; c < p.shape[r].length; c++)
+                        if (p.shape[r][c]) {
+                            X.strokeStyle = 'rgba(255,255,255,.2)'; X.lineWidth = 1;
+                            X.strokeRect((p.x + c) * CELL + 2, (gy + r) * CELL + 2, CELL - 4, CELL - 4);
+                        }
+            }
+
+            updateSide();
+            if (game.state === 'playing') requestAnimationFrame(draw);
+        }
+
+        function gameOver() {
+            game.state = 'over'; clearInterval(dropTimer);
+            document.getElementById('gameWrap').style.display = 'none';
+            document.getElementById('mobileCtrl').style.display = 'none';
+            const s = document.getElementById('gameOverScreen');
+            s.classList.remove('hidden');
+            document.getElementById('goSub').textContent =
+                `Счёт: ${game.score} | Линий: ${game.lines} | Уровень: ${game.level}`;
+        }
+    </script>
+</body>
+
+</html>

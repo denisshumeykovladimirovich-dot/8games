@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⚔️ MathWarriors — Математические Воины</title>
+  <style>
+    :root {
+      --color-white: rgba(255, 255, 255, 1);
+      --color-cream-50: rgba(252, 252, 249, 1);
+      --color-cream-100: rgba(255, 255, 253, 1);
+      --color-gray-200: rgba(245, 245, 245, 1);
+      --color-gray-300: rgba(167, 169, 169, 1);
+      --color-charcoal-700: rgba(31, 33, 33, 1);
+      --color-charcoal-800: rgba(38, 40, 40, 1);
+      --color-slate-500: rgba(98, 108, 113, 1);
+      --color-slate-900: rgba(19, 52, 59, 1);
+      --color-teal-300: rgba(50, 184, 198, 1);
+      --color-teal-500: rgba(33, 128, 141, 1);
+      --color-teal-600: rgba(29, 116, 128, 1);
+      --color-teal-700: rgba(26, 104, 115, 1);
+      --color-red-400: rgba(255, 84, 89, 1);
+      --color-red-500: rgba(192, 21, 47, 1);
+      --color-orange-400: rgba(230, 129, 97, 1);
+      --color-orange-500: rgba(168, 75, 47, 1);
+      --color-brown-600-rgb: 94, 82, 64;
+      --color-teal-500-rgb: 33, 128, 141;
+      --color-gray-400-rgb: 119, 124, 124;
+      --color-gray-300-rgb: 167, 169, 169;
+      --color-gray-200-rgb: 245, 245, 245;
+      --color-teal-300-rgb: 50, 184, 198;
+      --font-family-base: "FKGroteskNeue", "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-family-mono: "Berkeley Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-sm: 6px;
+      --radius-base: 8px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+      --radius-full: 9999px;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+      --color-background: var(--color-cream-50);
+      --color-surface: var(--color-cream-100);
+      --color-text: var(--color-slate-900);
+      --color-text-secondary: var(--color-slate-500);
+      --color-primary: var(--color-teal-500);
+      --color-primary-hover: var(--color-teal-600);
+      --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+      --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+      --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
+      --color-btn-primary-text: var(--color-cream-50);
+    }
+
+    @media(prefers-color-scheme:dark) {
+      :root {
+        --color-background: var(--color-charcoal-700);
+        --color-surface: var(--color-charcoal-800);
+        --color-text: var(--color-gray-200);
+        --color-text-secondary: rgba(var(--color-gray-300-rgb), 0.7);
+        --color-primary: var(--color-teal-300);
+        --color-primary-hover: rgba(50, 184, 198, 0.8);
+        --color-border: rgba(var(--color-gray-400-rgb), 0.3);
+        --color-card-border: rgba(var(--color-gray-400-rgb), 0.2);
+        --color-secondary: rgba(var(--color-gray-400-rgb), 0.15);
+        --color-btn-primary-text: var(--color-slate-900);
+      }
+    }
+
+    @font-face {
+      font-family: 'FKGroteskNeue';
+      src: url('https://r2cdn.perplexity.ai/fonts/FKGroteskNeue.woff2') format('woff2');
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 14px;
+      font-family: var(--font-family-base);
+      color: var(--color-text);
+      background: var(--color-background);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    /* Navigation tabs */
+    .nav {
+      display: flex;
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      overflow-x: auto;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-btn {
+      padding: 12px 20px;
+      border: none;
+      background: none;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      color: var(--color-text);
+      background: var(--color-secondary);
+    }
+
+    .nav-btn.active {
+      color: var(--color-primary);
+      border-bottom-color: var(--color-primary);
+    }
+
+    /* Content sections */
+    .section {
+      display: none;
+      padding: 24px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .section h1 {
+      font-size: 28px;
+      margin: 0 0 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .section h2 {
+      font-size: 20px;
+      margin: 28px 0 12px;
+      letter-spacing: -0.01em;
+      color: var(--color-primary);
+    }
+
+    .section h3 {
+      font-size: 16px;
+      margin: 20px 0 8px;
+    }
+
+    .section p,
+    .section li {
+      line-height: 1.65;
+      color: var(--color-text-secondary);
+      margin: 0 0 10px;
+    }
+
+    .section ul {
+      padding-left: 20px;
+    }
+
+    .section li {
+      margin-bottom: 6px;
+    }
+
+    .section strong {
+      color: var(--color-text);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 600;
+      margin-right: 6px;
+    }
+
+    .badge-fire {
+      background: rgba(255, 84, 89, 0.15);
+      color: var(--color-red-400);
+    }
+
+    .badge-water {
+      background: rgba(50, 184, 198, 0.15);
+      color: var(--color-teal-300);
+    }
+
+    .badge-earth {
+      background: rgba(168, 75, 47, 0.15);
+      color: var(--color-orange-500);
+    }
+
+    .badge-wind {
+      background: rgba(98, 108, 113, 0.15);
+      color: var(--color-slate-500);
+    }
+
+    .badge-light {
+      background: rgba(230, 200, 80, 0.15);
+      color: #b8960a;
+    }
+
+    .badge-dark {
+      background: rgba(100, 50, 150, 0.15);
+      color: #8844cc;
+    }
+
+    /* Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+      margin: 16px 0;
+    }
+
+    .warrior-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-card-border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      text-align: center;
+      transition: all 0.2s;
+      cursor: default;
+    }
+
+    .warrior-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .warrior-emoji {
+      font-size: 48px;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .warrior-name {
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--color-text);
+      margin-bottom: 4px;
+    }
+
+    .warrior-stats {
+      font-size: 12px;
+      color: var(--color-text-secondary);
+      margin-top: 8px;
+    }
+
+    .stat-bar {
+      height: 6px;
+      border-radius: 3px;
+      background: var(--color-secondary);
+      margin: 4px 0;
+      overflow: hidden;
+    }
+
+    .stat-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.5s;
+    }
+
+    .stat-hp .stat-fill {
+      background: rgba(34, 197, 94, 0.8);
+    }
+
+    .stat-atk .stat-fill {
+      background: rgba(255, 84, 89, 0.8);
+    }
+
+    .stat-def .stat-fill {
+      background: rgba(50, 184, 198, 0.8);
+    }
+
+    /* Tables */
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 13px;
+    }
+
+    .doc-table th,
+    .doc-table td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .doc-table th {
+      font-weight: 600;
+      color: var(--color-text);
+      background: var(--color-secondary);
+    }
+
+    .doc-table td {
+      color: var(--color-text-secondary);
+    }
+
+    /* GAME PROTOTYPE */
+    .game-container {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .game-screen {
+      background: var(--color-surface);
+      border: 1px solid var(--color-card-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      min-height: 500px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .battle-arena {
+      padding: 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .combatant {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--color-secondary);
+    }
+
+    .combatant-emoji {
+      font-size: 40px;
+    }
+
+    .combatant-info {
+      flex: 1;
+    }
+
+    .combatant-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .hp-bar {
+      height: 10px;
+      background: rgba(var(--color-gray-400-rgb), 0.2);
+      border-radius: 5px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .hp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, rgba(34, 197, 94, 0.9), rgba(50, 184, 198, 0.8));
+      border-radius: 5px;
+      transition: width 0.5s;
+    }
+
+    .hp-text {
+      font-size: 11px;
+      color: var(--color-text-secondary);
+      margin-top: 2px;
+    }
+
+    .vs-divider {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--color-primary);
+      padding: 16px 0;
+    }
+
+    .math-question {
+      text-align: center;
+      padding: 20px;
+      background: var(--color-background);
+      border-radius: var(--radius-md);
+      margin: 16px 0;
+    }
+
+    .math-question .question-text {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 16px;
+    }
+
+    .answer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .answer-btn {
+      padding: 14px;
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .answer-btn:hover {
+      border-color: var(--color-primary);
+      background: rgba(var(--color-teal-500-rgb), 0.1);
+    }
+
+    .answer-btn.correct {
+      border-color: rgba(34, 197, 94, 1);
+      background: rgba(34, 197, 94, 0.15);
+      color: rgba(34, 197, 94, 1);
+    }
+
+    .answer-btn.wrong {
+      border-color: var(--color-red-400);
+      background: rgba(255, 84, 89, 0.1);
+      color: var(--color-red-400);
+    }
+
+    .battle-log {
+      padding: 12px 16px;
+      font-size: 12px;
+      color: var(--color-text-secondary);
+      background: var(--color-background);
+      border-top: 1px solid var(--color-border);
+      min-height: 40px;
+      max-height: 80px;
+      overflow-y: auto;
+    }
+
+    .game-btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--color-primary);
+      color: var(--color-btn-primary-text);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s;
+      margin-top: 12px;
+    }
+
+    .game-btn:hover {
+      background: var(--color-primary-hover);
+    }
+
+    .game-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .team-display {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .team-slot {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-base);
+      background: var(--color-secondary);
+      border: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .team-slot:hover {
+      border-color: var(--color-primary);
+    }
+
+    .team-slot.active {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 2px rgba(var(--color-teal-500-rgb), 0.3);
+    }
+
+    .team-slot.dead {
+      opacity: 0.3;
+      filter: grayscale(1);
+    }
+
+    .result-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .result-emoji {
+      font-size: 72px;
+      margin-bottom: 16px;
+    }
+
+    .result-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .result-sub {
+      color: var(--color-text-secondary);
+      margin-bottom: 24px;
+    }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin: 16px 0;
+    }
+
+    .map-cell {
+      aspect-ratio: 1;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      border: 1px solid var(--color-border);
+      background: var(--color-secondary);
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .map-cell:hover {
+      background: rgba(var(--color-teal-500-rgb), 0.15);
+    }
+
+    .map-cell.player {
+      background: rgba(50, 184, 198, 0.25);
+      border-color: var(--color-primary);
+    }
+
+    .map-cell.enemy {
+      background: rgba(255, 84, 89, 0.1);
+    }
+
+    .map-cell.boss {
+      background: rgba(230, 129, 97, 0.15);
+    }
+
+    .map-cell.grass {
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .map-cell.path {
+      background: var(--color-surface);
+    }
+
+    .map-cell.wall {
+      background: var(--color-secondary);
+      cursor: default;
+    }
+
+    .map-cell.visited {
+      opacity: 0.6;
+    }
+
+    .difficulty-select {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .diff-btn {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+
+    .diff-btn:hover {
+      border-color: var(--color-primary);
+    }
+
+    .diff-btn.active {
+      border-color: var(--color-primary);
+      background: rgba(var(--color-teal-500-rgb), 0.1);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      display: none;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--color-surface);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+    }
+
+    .xp-display {
+      font-size: 12px;
+      color: var(--color-primary);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .level-badge {
+      display: inline-block;
+      background: var(--color-primary);
+      color: var(--color-btn-primary-text);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      margin-left: 8px;
+    }
+
+    .inventory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .inv-slot {
+      padding: 12px 8px;
+      border: 1px solid var(--color-card-border);
+      border-radius: var(--radius-md);
+      text-align: center;
+      background: var(--color-surface);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .inv-slot:hover {
+      border-color: var(--color-primary);
+    }
+
+    .inv-slot .inv-emoji {
+      font-size: 28px;
+    }
+
+    .inv-slot .inv-name {
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes shake {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      25% {
+        transform: translateX(-5px);
+      }
+
+      75% {
+        transform: translateX(5px);
+      }
+    }
+
+    .shake {
+      animation: shake 0.3s ease;
+    }
+
+    .section-divider {
+      height: 1px;
+      background: var(--color-border);
+      margin: 24px 0;
+    }
+  </style>
+  <script type="text/javascript" nonce="4bba9894b1404674aaa51c4af44"
+    src="//local.adguard.org?ts=1771904510859&amp;type=content-script&amp;dmn=ppl-ai-code-interpreter-files.s3.amazonaws.com&amp;url=https%3A%2F%2Fppl-ai-code-interpreter-files.s3.amazonaws.com%2Fweb%2Fdirect-files%2F83253fbfe33c9976380db5967f6cb9dc%2F23873ad8-783f-4fd8-8b54-b8765075c77f%2Fcanvas-app%2Findex.html%3Fresponse-content-disposition%3Dattachment%253B%2520filename%253DMathWarriors%2520Game.html%253B%2520filename%252A%253DUTF-8%2527%2527MathWarriors%252520Game.html%26AWSAccessKeyId%3DASIA2F3EMEYE63Z2HXCB%26Signature%3DrsJZEgGcX24yXfE8CDDwunlc12o%253D%26x-amz-security-token%3DIQoJb3JpZ2luX2VjECYaCXVzLWVhc3QtMSJHMEUCIQCEjb2SFr8TqKY8xs%252FWHLU6bNo1L52L7xc3bw0bMrI9wQIgQfdH27CA3SZG4Ys5fjG4%252FzKqRqEVZI2%252BDCAUobg3k0Yq%252FAQI7%252F%252F%252F%252F%252F%252F%252F%252F%252F%252F%252FARABGgw2OTk3NTMzMDk3MDUiDAenwiYk83a%252BRbeYHirQBHh7kbJ8I4tBYuZssWYD23ArjqcFaf7VQoyTsaQKjUKw0WJ77oIf0OUei04qTVc%252BwEtgy9GEnjiFP0Ey1cA%252FwmixWU79wkjWQVeNcuon2Y5rS4iXkXaPt6kehjfpTUmBYf3GLRzKgu8uDkLRTzHRDd3NB6MlS5WgaLTd%252BPl5X5pbKutfpsbXlto3E48IcKsV5Vq3dHQyYX9NkrbG72yieVv3GgsaXdY7DFBe59SWOxtIGK44oie3ucU3IXhiuFnZugMsIq72OoTE7BEBYlyb5IuDPPLvWRZLFwcqzXPYliOhAusa4C40OgfMSnT6OC%252BsJxrh6dYW80uRQ2RwDVWvYmP4lvyzwafpcFu4qBBxDv6kwCppAl%252FGlA7gtaeSL352BNJbvSy5vHbUt%252BHGDDt8pHBVuLh55mO5ZHUSPwx3tbv6Bpbd8nwI9zan34w%252FDSgdLYw6T21MWpOlwB5QKzwF0D6S4VwWweisQ7UzKjcuTngnJeZiMJ0d1ffKrr8eeIfWCSZODmU2v%252B1K6Ope56ozG6lYECNRTt%252BwQyX5lGnQf4sByieb%252BSxvACVwnioi16Bd9CXr1VEoT4OTx%252B2kzX%252BAV6tlW2b%252FTQdXzmQ2Twek8u8596ErGFB6P0yU%252BvP%252FG%252BlMOQ4FAzIX9he7Ze1zx6J6zFYUSueFqSKJf3weKDlyYZtSE%252BFaFZw9jW%252F01w5Kw9y9HmrT8OYtnh5pMetCUjGq%252BDnm%252BwGTW3fISIQhdlL5aokru4lKxD4JYhROfutwCDCOkNnBbqrvBqYMIG%252B9khZMl%252BgwhvT0zAY6mAGrvG85YWqIgJqew5Er5RDR7dZXYbZ9Pz4JzS2XhZMM%252FWxTUfDz3OKzG%252Bb64sjqmERKhrorPcPSQ0D4P2gwpeUbP%252B0NDkbg9%252BKAlKcKaCo3A5fVqoPqwybym3KSc8QYxX%252Bf0j%252B%252FYX2PsC2e7%252FlVifoLccKJYIXaAHJSd2XoFtDWuX5RTw3I3ozFxXpApcY7ChIhqP5lB%252B7M2Q%253D%253D%26Expires%3D1771914107&amp;app=comet.exe&amp;css=3&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1"></script>
+  <script type="text/javascript" nonce="4bba9894b1404674aaa51c4af44" <script src="edu-bridge.js"></script>
+</head>
+
+<body>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showSection('overview')">📋 Обзор</button>
+    <button class="nav-btn" onclick="showSection('mechanics')">⚙️ Механики</button>
+    <button class="nav-btn" onclick="showSection('warriors')">🗡️ Воины</button>
+    <button class="nav-btn" onclick="showSection('world')">🗺️ Мир</button>
+    <button class="nav-btn" onclick="showSection('balance')">⚖️ Баланс</button>
+    <button class="nav-btn" onclick="showSection('tech')">💻 Техническая</button>
+    <button class="nav-btn" onclick="showSection('play')">🎮 Играть</button>
+  </nav>
+
+  <!-- ===== SECTION 1: OVERVIEW ===== -->
+  <div id="overview" class="section active fade-in">
+    <h1>⚔️ MathWarriors — Математические Воины</h1>
+    <p><strong>Жанр:</strong> Образовательная RPG / Коллекционный баттлер &nbsp;|&nbsp; <strong>Платформа:</strong> Web
+      (Desktop + Mobile) &nbsp;|&nbsp; <strong>Возраст:</strong> 6–12 лет</p>
+
+    <h2>Elevator Pitch</h2>
+    <p>Покемон встречает математику! Исследуй волшебный мир, собирай уникальных воинов и побеждай врагов, решая задачи
+      по математике 1–5 класса. Правильный ответ — мощный удар, ошибка — упущенный шанс. Бросай вызов боссам в одиночку
+      или сражайся с друзьями в режиме PvP!</p>
+
+    <h2>Столпы дизайна (Design Pillars)</h2>
+    <ul>
+      <li><strong>Обучение через игру:</strong> математика интегрирована в боевую систему, а не навязана как «цена» за
+        геймплей</li>
+      <li><strong>Коллекционирование:</strong> 36+ уникальных воинов с разными стихиями, редкостями и способностями</li>
+      <li><strong>Прогрессия:</strong> ощутимый рост — от первых сложений до дробей и уравнений</li>
+      <li><strong>Социальность:</strong> PvP-дуэли по ссылке без регистрации</li>
+    </ul>
+
+    <h2>Основной игровой цикл (Core Loop)</h2>
+    <p><strong>Исследуй → Сражайся → Собирай → Прокачивай → Побеждай боссов → Повторяй</strong></p>
+    <ul>
+      <li>🗺️ <strong>Исследуй</strong> — бродишь по карте мира, переходя между зонами</li>
+      <li>⚔️ <strong>Сражайся</strong> — встречаешь дикого воина, отвечая на математические задачи наносишь ему урон
+      </li>
+      <li>📦 <strong>Собирай</strong> — побеждённые воины присоединяются к твоей команде</li>
+      <li>📈 <strong>Прокачивай</strong> — получай XP за правильные ответы, прокачивай воинов</li>
+      <li>👑 <strong>Побеждай боссов</strong> — финальный враг зоны, мощнее обычных, но при победе входит в твою команду
+      </li>
+    </ul>
+
+    <h2>Режимы игры</h2>
+    <table class="doc-table">
+      <tr>
+        <th>Режим</th>
+        <th>Описание</th>
+        <th>Игроки</th>
+      </tr>
+      <tr>
+        <td><strong>Приключение</strong></td>
+        <td>Одиночная кампания: 6 зон, 36 воинов, 6 боссов</td>
+        <td>1</td>
+      </tr>
+      <tr>
+        <td><strong>PvP-дуэль</strong></td>
+        <td>Два игрока на разных устройствах, бой армия-на-армию</td>
+        <td>2</td>
+      </tr>
+      <tr>
+        <td><strong>Быстрый бой</strong></td>
+        <td>Одиночный бой с рандомным воином для тренировки</td>
+        <td>1</td>
+      </tr>
+    </table>
+
+    <h2>Целевая аудитория</h2>
+    <ul>
+      <li><strong>Основная:</strong> школьники 1–5 классов (6–12 лет)</li>
+      <li><strong>Вторичная:</strong> учителя математики, родители — как инструмент обучения</li>
+      <li><strong>Расширенная:</strong> старшие дети и взрослые — как ностальгический казуальный баттлер</li>
+    </ul>
+
+    <h2>USP (уникальное предложение)</h2>
+    <ul>
+      <li>Математика = урон, а не штраф. Правильный ответ приносит удовольствие, а не является «ценой»</li>
+      <li>Сложность адаптируется: задачи соответствуют уровню воина и классу игрока</li>
+      <li>PvP по ссылке за 2 секунды — без регистрации и скачивания</li>
+    </ul>
+  </div>
+
+  <!-- ===== SECTION 2: MECHANICS ===== -->
+  <div id="mechanics" class="section fade-in">
+    <h1>⚙️ Игровые механики</h1>
+
+    <h2>Боевая система</h2>
+    <p>Бой — пошаговый (turn-based). Каждый ход игрок выбирает атаку, после чего появляется математическая задача.
+      Результат определяет эффект атаки.</p>
+
+    <h3>Механика хода</h3>
+    <ol>
+      <li>Игрок выбирает одну из 2–3 способностей своего активного воина</li>
+      <li>Появляется математическая задача, соответствующая сложности способности</li>
+      <li>4 варианта ответа (1 правильный, 3 отвлекающих)</li>
+      <li>Таймер: 15 секунд (базовый), модифицируется навыками</li>
+      <li><strong>Правильный ответ:</strong> способность активируется с полной силой + бонус за скорость</li>
+      <li><strong>Неправильный ответ:</strong> способность активируется на 30% мощности (промах/слабый удар)</li>
+      <li><strong>Время вышло:</strong> ход пропускается</li>
+    </ol>
+
+    <h3>Бонус за скорость ответа</h3>
+    <table class="doc-table">
+      <tr>
+        <th>Время ответа</th>
+        <th>Множитель урона</th>
+        <th>Название</th>
+      </tr>
+      <tr>
+        <td>0–3 сек</td>
+        <td>×1.5</td>
+        <td>⚡ Молниеносный!</td>
+      </tr>
+      <tr>
+        <td>3–7 сек</td>
+        <td>×1.2</td>
+        <td>🔥 Быстрый!</td>
+      </tr>
+      <tr>
+        <td>7–12 сек</td>
+        <td>×1.0</td>
+        <td>✅ Точный</td>
+      </tr>
+      <tr>
+        <td>12–15 сек</td>
+        <td>×0.8</td>
+        <td>🐢 Медленный</td>
+      </tr>
+    </table>
+
+    <h2>Стихии и типы</h2>
+    <p>Каждый воин принадлежит к одной из 6 стихий. Система «камень-ножницы-бумага» усложнённого типа:</p>
+    <table class="doc-table">
+      <tr>
+        <th>Стихия</th>
+        <th>Сильна против</th>
+        <th>Слаба против</th>
+        <th>Тип задач</th>
+      </tr>
+      <tr>
+        <td><span class="badge badge-fire">🔥 Огонь</span></td>
+        <td>Ветер, Свет</td>
+        <td>Вода, Земля</td>
+        <td>Сложение / Вычитание</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-water">💧 Вода</span></td>
+        <td>Огонь, Земля</td>
+        <td>Ветер, Свет</td>
+        <td>Умножение</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-earth">🌍 Земля</span></td>
+        <td>Огонь, Ветер</td>
+        <td>Вода, Тьма</td>
+        <td>Деление</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-wind">🌪️ Ветер</span></td>
+        <td>Вода, Тьма</td>
+        <td>Огонь, Земля</td>
+        <td>Дроби</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-light">✨ Свет</span></td>
+        <td>Тьма, Вода</td>
+        <td>Огонь, Земля</td>
+        <td>Геометрия</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-dark">🌑 Тьма</span></td>
+        <td>Свет, Земля</td>
+        <td>Ветер, Вода</td>
+        <td>Уравнения</td>
+      </tr>
+    </table>
+    <p><strong>Бонус стихии:</strong> ×1.5 урон при преимуществе, ×0.7 при слабости.</p>
+
+    <h2>Система сложности математики</h2>
+    <table class="doc-table">
+      <tr>
+        <th>Класс</th>
+        <th>Темы</th>
+        <th>Примеры</th>
+      </tr>
+      <tr>
+        <td>1 класс</td>
+        <td>Сложение/вычитание до 20</td>
+        <td>7 + 5 = ?; 13 − 6 = ?</td>
+      </tr>
+      <tr>
+        <td>2 класс</td>
+        <td>Сложение/вычитание до 100, умножение на 2–5</td>
+        <td>47 + 38 = ?; 4 × 5 = ?</td>
+      </tr>
+      <tr>
+        <td>3 класс</td>
+        <td>Умножение/деление до 100, порядок действий</td>
+        <td>8 × 7 = ?; 63 ÷ 9 = ?</td>
+      </tr>
+      <tr>
+        <td>4 класс</td>
+        <td>Дроби, многозначные числа, периметр/площадь</td>
+        <td>1/2 + 1/4 = ?; 234 × 5 = ?</td>
+      </tr>
+      <tr>
+        <td>5 класс</td>
+        <td>Десятичные дроби, проценты, простые уравнения</td>
+        <td>0.5 × 8 = ?; x + 7 = 15</td>
+      </tr>
+    </table>
+
+    <h2>Система команды</h2>
+    <ul>
+      <li><strong>Максимум в команде:</strong> 4 воина (активный + 3 в запасе)</li>
+      <li><strong>Ограничение боссов:</strong> максимум 1 босс в команде</li>
+      <li><strong>Смена воина:</strong> можно менять активного воина вместо атаки (ход не теряется, но урон не
+        наносится)</li>
+      <li><strong>Нокаут:</strong> если HP воина = 0, он выбывает, автоматически выходит следующий</li>
+      <li><strong>Проигрыш:</strong> все 4 воина нокаутированы</li>
+    </ul>
+
+    <h2>Прогрессия и XP</h2>
+    <ul>
+      <li>Каждый правильный ответ даёт XP воину (базово 10 XP)</li>
+      <li>Бонусы: серия правильных ответов (combo ×1.5), сложность задачи, бонус стихии</li>
+      <li>Уровни воина: 1–20, каждый уровень повышает HP/ATK/DEF</li>
+      <li>На уровнях 5, 10, 15 воин изучает новую способность</li>
+      <li>Уровень аккаунта (сумма XP всех воинов) открывает новые зоны</li>
+    </ul>
+
+    <h2>PvP-дуэль: механика</h2>
+    <ol>
+      <li>Игрок 1 нажимает «Создать дуэль» → генерируется уникальная ссылка</li>
+      <li>Игрок 2 переходит по ссылке → попадает в лобби</li>
+      <li>Оба выбирают команду из 4 воинов</li>
+      <li>Бой: ходы одновременные — оба игрока получают одинаковую задачу</li>
+      <li>Кто ответил правильно — наносит урон; кто ошибся — получает урон</li>
+      <li>Оба правильно — оба наносят урон (зависит от скорости ответа)</li>
+      <li>Побеждает тот, чья команда осталась в живых</li>
+    </ol>
+  </div>
+
+  <!-- ===== SECTION 3: WARRIORS ===== -->
+  <div id="warriors" class="section fade-in">
+    <h1>🗡️ Каталог воинов</h1>
+    <p>36 воинов: 6 стихий × 3 редкости × 2 типа. Боссы — особые версии с уникальными способностями.</p>
+
+    <h2>Редкости</h2>
+    <table class="doc-table">
+      <tr>
+        <th>Редкость</th>
+        <th>Базовые статы</th>
+        <th>Шанс встречи</th>
+        <th>Способности</th>
+      </tr>
+      <tr>
+        <td>⭐ Обычный</td>
+        <td>HP:80 ATK:15 DEF:10</td>
+        <td>60%</td>
+        <td>2 способности</td>
+      </tr>
+      <tr>
+        <td>⭐⭐ Редкий</td>
+        <td>HP:120 ATK:22 DEF:15</td>
+        <td>30%</td>
+        <td>3 способности</td>
+      </tr>
+      <tr>
+        <td>⭐⭐⭐ Эпический</td>
+        <td>HP:160 ATK:30 DEF:20</td>
+        <td>10%</td>
+        <td>3 способности + пассивка</td>
+      </tr>
+      <tr>
+        <td>👑 Босс</td>
+        <td>HP:250 ATK:35 DEF:25</td>
+        <td>Только босс-бой</td>
+        <td>4 способности + пассивка</td>
+      </tr>
+    </table>
+
+    <h2>🔥 Огненные воины</h2>
+    <div class="card-grid">
+      <div class="warrior-card">
+        <span class="warrior-emoji">🦊</span>
+        <div class="warrior-name">Огнехвост</div>
+        <span class="badge badge-fire">Огонь</span> ⭐
+        <div class="warrior-stats">
+          <div>HP: 80 <div class="stat-bar stat-hp">
+              <div class="stat-fill" style="width:40%"></div>
+            </div>
+          </div>
+          <div>ATK: 18 <div class="stat-bar stat-atk">
+              <div class="stat-fill" style="width:45%"></div>
+            </div>
+          </div>
+          <div>DEF: 8 <div class="stat-bar stat-def">
+              <div class="stat-fill" style="width:20%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="warrior-card">
+        <span class="warrior-emoji">🐉</span>
+        <div class="warrior-name">Пламезмей</div>
+        <span class="badge badge-fire">Огонь</span> ⭐⭐
+        <div class="warrior-stats">
+          <div>HP: 130 <div class="stat-bar stat-hp">
+              <div class="stat-fill" style="width:65%"></div>
+            </div>
+          </div>
+          <div>ATK: 25 <div class="stat-bar stat-atk">
+              <div class="stat-fill" style="width:63%"></div>
+            </div>
+          </div>
+          <div>DEF: 12 <div class="stat-bar stat-def">
+              <div class="stat-fill" style="width:30%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="warrior-card">
+        <span class="warrior-emoji">🌋</span>
+        <div class="warrior-name">Вулканор</div>
+        <span class="badge badge-fire">Огонь</span> ⭐⭐⭐
+        <div class="warrior-stats">
+          <div>HP: 170 <div class="stat-bar stat-hp">
+              <div class="stat-fill" style="width:85%"></div>
+            </div>
+          </div>
+          <div>ATK: 32 <div class="stat-bar stat-atk">
+              <div class="stat-fill" style="width:80%"></div>
+            </div>
+          </div>
+          <div>DEF: 18 <div class="stat-bar stat-def">
+              <div class="stat-fill" style="width:45%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="warrior-card">
+        <span class="warrior-emoji">🔥</span>
+        <div class="warrior-name">Инферно (Босс)</div>
+        <span class="badge badge-fire">Огонь</span> 👑
+        <div class="warrior-stats">
+          <div>HP: 260 <div class="stat-bar stat-hp">
+              <div class="stat-fill" style="width:100%"></div>
+            </div>
+          </div>
+          <div>ATK: 38 <div class="stat-bar stat-atk">
+              <div class="stat-fill" style="width:95%"></div>
+            </div>
+          </div>
+          <div>DEF: 22 <div class="stat-bar stat-def">
+              <div class="stat-fill" style="width:55%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2>💧 Водные воины</h2>
+    <div class="card-grid">
+      <div class="warrior-card"><span class="warrior-emoji">🐟</span>
+        <div class="warrior-name">Ручеёк</div><span class="badge badge-water">Вода</span> ⭐
+      </div>
+      <div class="warrior-card"><span class="warrior-emoji">🐙</span>
+        <div class="warrior-name">Осьмикрат</div><span class="badge badge-water">Вода</span> ⭐⭐
+      </div>
+      <div class="warrior-card"><span class="warrior-emoji">🐋</span>
+        <div class="warrior-name">Глубинник</div><span class="badge badge-water">Вода</span> ⭐⭐⭐
+      </div>
+      <div class="warrior-card"><span class="warrior-emoji">🌊</span>
+        <div class="warrior-name">Цунами (Босс)</div><span class="badge badge-water">Вода</span> 👑
+      </div>
+    </div>
+
+    <h2>🌍 Земляные воины</h2>
+    <div class="card-grid">
+      <div class="warrior-card"><span class="warrior-emoji">🐛</span>
+        <div class="warrior-name">Камнежук</div><span class="badge badge-earth">Земля</span> ⭐
+      </div>
+      <div class="warrior-card"><span class="warrior-emoji">🦏</span>
+        <div class="warrior-name">Рогоскал</div><span class="badge badge-earth">Земля</span> ⭐⭐
+      </div>
+      <div class="warrior-card"><span class="warrior-emoji">🏔️</span>
+        <div class="warrior-name">Горняк</div><span class="badge badge-earth">Земля</span> ⭐⭐⭐
+      </div>
+      <div class="warrior-card"><span class="warrior-emoji">⛰️</span>
+        <div class="warrior-name">Титан (Босс)</div><span class="badge badge-earth">Земля</span> 👑
+      </div>
+    </div>
+
+    <h2>🌪️ Воздушные воины</h2>
+    <div class="card-grid">
+      <div class="warrior-card"><span class="warrior-emoji">🕊️</span>
+        <div class="warrior-name">Зефирка</div><span class="badge badge-wind">Ветер</span> ⭐
+      </div>
+      <div class="warrior-card"><span class="warrior-emoji">🦅</span>
+        <div class="warrior-name">Штормокрыл</div><span class="badge badge-wind">Ветер</span> ⭐⭐
+      </div>
+      <div class="warrior-card"><span class="warrior-emoji">🌪️</span>
+        <div class="warrior-name">Ураган</div><span class="badge badge-wind">Ветер</span> ⭐⭐⭐
+      </div>
+      <div class="warrior-card"><span class="warrior-emoji">🌀</span>
+        <div class="warrior-name">Торнадо (Босс)</div><span class="badge badge-wind">Ветер</span> 👑
+      </div>
+    </div>
+
+    <h2>✨ Светлые воины</h2>
+    <div class="card-grid">
+      <div class="warrior-card"><span class="warrior-emoji">🦋</span>
+        <div class="warrior-name">Светлячок</div><span class="badge badge-light">Свет</span> ⭐
+      </div>
+      <div class="warrior-card"><span class="warrior-emoji">🦄</span>
+        <div class="warrior-name">Единорог</div><span class="badge badge-light">Свет</span> ⭐⭐
+      </div>
+      <div class="warrior-card"><span class="warrior-emoji">🌟</span>
+        <div class="warrior-name">Сиятель</div><span class="badge badge-light">Свет</span> ⭐⭐⭐
+      </div>
+      <div class="warrior-card"><span class="warrior-emoji">☀️</span>
+        <div class="warrior-name">Солнцевод (Босс)</div><span class="badge badge-light">Свет</span> 👑
+      </div>
+    </div>
+
+    <h2>🌑 Тёмные воины</h2>
+    <div class="card-grid">
+      <div class="warrior-card"><span class="warrior-emoji">🦇</span>
+        <div class="warrior-name">Тенекрыл</div><span class="badge badge-dark">Тьма</span> ⭐
+      </div>
+      <div class="warrior-card"><span class="warrior-emoji">🐺</span>
+        <div class="warrior-name">Ночной Волк</div><span class="badge badge-dark">Тьма</span> ⭐⭐
+      </div>
+      <div class="warrior-card"><span class="warrior-emoji">👿</span>
+        <div class="warrior-name">Мракобор</div><span class="badge badge-dark">Тьма</span> ⭐⭐⭐
+      </div>
+      <div class="warrior-card"><span class="warrior-emoji">💀</span>
+        <div class="warrior-name">Обсидиан (Босс)</div><span class="badge badge-dark">Тьма</span> 👑
+      </div>
+    </div>
+
+    <h2>Система способностей</h2>
+    <table class="doc-table">
+      <tr>
+        <th>Тип</th>
+        <th>Описание</th>
+        <th>Пример</th>
+      </tr>
+      <tr>
+        <td>Атака</td>
+        <td>Наносит урон противнику</td>
+        <td>🔥 Огненный шар: ATK×1.2 + бонус стихии</td>
+      </tr>
+      <tr>
+        <td>Защита</td>
+        <td>Повышает DEF на 1–3 хода</td>
+        <td>🛡️ Каменная стена: DEF×1.5 на 2 хода</td>
+      </tr>
+      <tr>
+        <td>Лечение</td>
+        <td>Восстанавливает HP</td>
+        <td>💧 Исцеление: +30% от макс. HP</td>
+      </tr>
+      <tr>
+        <td>Особая</td>
+        <td>Уникальный эффект</td>
+        <td>⚡ Замедление: таймер врага −5 сек</td>
+      </tr>
+      <tr>
+        <td>Пассивка</td>
+        <td>Постоянный бонус</td>
+        <td>🌟 Аура: +10% XP всей команде</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ===== SECTION 4: WORLD ===== -->
+  <div id="world" class="section fade-in">
+    <h1>🗺️ Игровой мир</h1>
+    <p>Мир MathWarriors — «Числоземье» (Numeralia) — состоит из 6 зон, каждая связана с определённой стихией и классом
+      математики.</p>
+
+    <h2>Карта мира</h2>
+    <table class="doc-table">
+      <tr>
+        <th>Зона</th>
+        <th>Стихия</th>
+        <th>Класс</th>
+        <th>Босс</th>
+        <th>Описание</th>
+      </tr>
+      <tr>
+        <td>🌿 Поляна Начал</td>
+        <td>Огонь</td>
+        <td>1 класс</td>
+        <td>Инферно</td>
+        <td>Зелёные луга, первые шаги. Задачи на сложение/вычитание до 20</td>
+      </tr>
+      <tr>
+        <td>🏖️ Побережье Потоков</td>
+        <td>Вода</td>
+        <td>2 класс</td>
+        <td>Цунами</td>
+        <td>Пляжи и реки. Умножение на 2–5, сложение до 100</td>
+      </tr>
+      <tr>
+        <td>⛏️ Пещеры Глубин</td>
+        <td>Земля</td>
+        <td>3 класс</td>
+        <td>Титан</td>
+        <td>Подземные шахты. Деление, таблица умножения</td>
+      </tr>
+      <tr>
+        <td>☁️ Небесные Острова</td>
+        <td>Ветер</td>
+        <td>4 класс</td>
+        <td>Торнадо</td>
+        <td>Парящие острова. Дроби, многозначные числа</td>
+      </tr>
+      <tr>
+        <td>🏛️ Храм Света</td>
+        <td>Свет</td>
+        <td>4–5 класс</td>
+        <td>Солнцевод</td>
+        <td>Древний храм. Геометрия, периметр, площадь</td>
+      </tr>
+      <tr>
+        <td>🌑 Тёмная Крепость</td>
+        <td>Тьма</td>
+        <td>5 класс</td>
+        <td>Обсидиан</td>
+        <td>Финальная зона. Уравнения, десятичные дроби, проценты</td>
+      </tr>
+    </table>
+
+    <h2>Структура зоны</h2>
+    <ul>
+      <li><strong>5–8 локаций</strong> в каждой зоне (связаны маршрутами)</li>
+      <li><strong>3–5 диких воинов</strong> в каждой локации (рандомные встречи)</li>
+      <li><strong>1 мини-босс</strong> на середине зоны (усиленный противник)</li>
+      <li><strong>1 босс зоны</strong> в финальной локации</li>
+      <li><strong>Сундуки с наградами:</strong> лечилки, бустеры XP, редкие предметы</li>
+      <li><strong>NPC-учитель:</strong> объясняет новую математическую тему при входе в зону</li>
+    </ul>
+
+    <h2>Нарратив</h2>
+    <p>Древний мир Числоземье держался на балансе шести стихий. Когда тёмный алхимик Нулевий украл Кристалл Равенства,
+      стихии пришли в хаос. Юный математик (игрок) должен собрать армию воинов, победить боссов каждой стихии и
+      восстановить баланс, вернув Кристалл.</p>
+
+    <h2>Система открытия зон</h2>
+    <table class="doc-table">
+      <tr>
+        <th>Зона</th>
+        <th>Требование</th>
+      </tr>
+      <tr>
+        <td>Поляна Начал</td>
+        <td>Доступна сразу</td>
+      </tr>
+      <tr>
+        <td>Побережье Потоков</td>
+        <td>Победить босса зоны 1 + уровень аккаунта ≥ 5</td>
+      </tr>
+      <tr>
+        <td>Пещеры Глубин</td>
+        <td>Победить босса зоны 2 + уровень аккаунта ≥ 12</td>
+      </tr>
+      <tr>
+        <td>Небесные Острова</td>
+        <td>Победить босса зоны 3 + уровень аккаунта ≥ 20</td>
+      </tr>
+      <tr>
+        <td>Храм Света</td>
+        <td>Победить босса зоны 4 + уровень аккаунта ≥ 30</td>
+      </tr>
+      <tr>
+        <td>Тёмная Крепость</td>
+        <td>Победить босса зоны 5 + уровень аккаунта ≥ 40</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ===== SECTION 5: BALANCE ===== -->
+  <div id="balance" class="section fade-in">
+    <h1>⚖️ Баланс и формулы</h1>
+
+    <h2>Формула урона</h2>
+    <p>
+      <code>Урон = (ATK_атакующего × множитель_способности − DEF_защитника × 0.5) × множитель_стихии × множитель_скорости × (правильный_ответ ? 1.0 : 0.3)</code>
+    </p>
+    <ul>
+      <li>Минимальный урон: 1 (всегда наносится хотя бы 1)</li>
+      <li>Критический удар: 5% шанс при правильном ответе за &lt;3 сек → ×2.0 урон</li>
+    </ul>
+
+    <h2>Формула HP по уровню</h2>
+    <p><code>HP(lvl) = HP_base × (1 + 0.08 × (lvl − 1))</code></p>
+    <p><code>ATK(lvl) = ATK_base × (1 + 0.06 × (lvl − 1))</code></p>
+    <p><code>DEF(lvl) = DEF_base × (1 + 0.05 × (lvl − 1))</code></p>
+
+    <h2>Формула XP</h2>
+    <p><code>XP_за_ответ = 10 × множитель_сложности × combo_множитель</code></p>
+    <p><code>XP_до_следующего_уровня = 50 × lvl^1.3</code></p>
+
+    <table class="doc-table">
+      <tr>
+        <th>Уровень</th>
+        <th>XP до след.</th>
+        <th>HP (обычный)</th>
+        <th>ATK (обычный)</th>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td>50</td>
+        <td>80</td>
+        <td>15</td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td>170</td>
+        <td>106</td>
+        <td>19</td>
+      </tr>
+      <tr>
+        <td>10</td>
+        <td>460</td>
+        <td>138</td>
+        <td>23</td>
+      </tr>
+      <tr>
+        <td>15</td>
+        <td>840</td>
+        <td>169</td>
+        <td>28</td>
+      </tr>
+      <tr>
+        <td>20</td>
+        <td>—</td>
+        <td>201</td>
+        <td>32</td>
+      </tr>
+    </table>
+
+    <h2>Баланс PvP</h2>
+    <ul>
+      <li>Все воины в PvP нормализуются до уровня 10 (чтобы не было «перекача»)</li>
+      <li>Боссы в PvP получают −20% к статам (компенсация за мощные пассивки)</li>
+      <li>Задачи для обоих игроков одинаковые (честность)</li>
+      <li>При ничьей — дополнительный раунд «Блиц» (5 сек на ответ)</li>
+    </ul>
+
+    <h2>Анти-фрустрация</h2>
+    <ul>
+      <li>После 3 ошибок подряд: задачи упрощаются на 1 уровень</li>
+      <li>После 5 правильных: задачи усложняются на 1 уровень (адаптивная сложность)</li>
+      <li>При проигрыше боссу: воины сохраняют полученный XP</li>
+      <li>Подсказка: после неправильного ответа показывается решение</li>
+    </ul>
+  </div>
+
+  <!-- ===== SECTION 6: TECH ===== -->
+  <div id="tech" class="section fade-in">
+    <h1>💻 Техническая документация</h1>
+
+    <h2>Стек технологий</h2>
+    <table class="doc-table">
+      <tr>
+        <th>Компонент</th>
+        <th>Технология</th>
+        <th>Обоснование</th>
+      </tr>
+      <tr>
+        <td>Frontend</td>
+        <td>React / Next.js</td>
+        <td>SPA, быстрый рендеринг, SSR для SEO</td>
+      </tr>
+      <tr>
+        <td>Стилизация</td>
+        <td>Tailwind CSS + Framer Motion</td>
+        <td>Быстрая разработка, анимации</td>
+      </tr>
+      <tr>
+        <td>Backend</td>
+        <td>Node.js + Express</td>
+        <td>Единый язык, async I/O</td>
+      </tr>
+      <tr>
+        <td>Realtime</td>
+        <td>Socket.IO</td>
+        <td>WebSocket + fallback для PvP</td>
+      </tr>
+      <tr>
+        <td>База данных</td>
+        <td>PostgreSQL + Redis</td>
+        <td>Постоянное хранение + кеш/pub-sub</td>
+      </tr>
+      <tr>
+        <td>Деплой</td>
+        <td>Vercel (front) + Railway (back)</td>
+        <td>Бесплатный tier, простой CI/CD</td>
+      </tr>
+    </table>
+
+    <h2>Архитектура PvP (Socket.IO + Redis)</h2>
+    <p>Для реалтайм-дуэлей используется архитектура с WebSocket-соединениями через Socket.IO и Redis pub/sub для
+      синхронизации состояния:</p>
+    <ol>
+      <li><strong>Создание комнаты:</strong> Игрок 1 → <code>emit('create_room')</code> → сервер создаёт room_id →
+        возвращает ссылку</li>
+      <li><strong>Присоединение:</strong> Игрок 2 → <code>emit('join_room', room_id)</code> → сервер проверяет наличие →
+        подключает</li>
+      <li><strong>Выбор команды:</strong> Оба → <code>emit('select_team', warriors[])</code> → сервер ждёт обоих</li>
+      <li><strong>Ход:</strong> Сервер → <code>emit('new_question', question)</code> → оба видят одинаковый вопрос</li>
+      <li><strong>Ответ:</strong> Каждый → <code>emit('answer', {answer, time})</code> → сервер считает урон</li>
+      <li><strong>Обновление:</strong> Сервер → <code>emit('battle_update', state)</code> → оба видят результат</li>
+    </ol>
+
+    <h2>Структура БД (упрощённая)</h2>
+    <table class="doc-table">
+      <tr>
+        <th>Таблица</th>
+        <th>Поля</th>
+      </tr>
+      <tr>
+        <td>users</td>
+        <td>id, username, level, xp, created_at</td>
+      </tr>
+      <tr>
+        <td>warriors</td>
+        <td>id, name, element, rarity, base_hp, base_atk, base_def, emoji</td>
+      </tr>
+      <tr>
+        <td>user_warriors</td>
+        <td>id, user_id, warrior_id, level, xp, is_in_team, slot</td>
+      </tr>
+      <tr>
+        <td>questions</td>
+        <td>id, grade, topic, question_text, correct_answer, options[], difficulty</td>
+      </tr>
+      <tr>
+        <td>battle_log</td>
+        <td>id, user_id, opponent_type, result, xp_earned, warriors_used[], created_at</td>
+      </tr>
+      <tr>
+        <td>zones</td>
+        <td>id, name, element, required_level, boss_warrior_id</td>
+      </tr>
+    </table>
+
+    <h2>API Endpoints</h2>
+    <table class="doc-table">
+      <tr>
+        <th>Метод</th>
+        <th>Endpoint</th>
+        <th>Описание</th>
+      </tr>
+      <tr>
+        <td>POST</td>
+        <td>/api/auth/register</td>
+        <td>Регистрация (или гостевой вход)</td>
+      </tr>
+      <tr>
+        <td>GET</td>
+        <td>/api/warriors</td>
+        <td>Список воинов игрока</td>
+      </tr>
+      <tr>
+        <td>POST</td>
+        <td>/api/battle/start</td>
+        <td>Начать PvE-бой</td>
+      </tr>
+      <tr>
+        <td>POST</td>
+        <td>/api/battle/answer</td>
+        <td>Отправить ответ</td>
+      </tr>
+      <tr>
+        <td>POST</td>
+        <td>/api/pvp/create</td>
+        <td>Создать PvP-комнату</td>
+      </tr>
+      <tr>
+        <td>GET</td>
+        <td>/api/pvp/:roomId</td>
+        <td>Присоединиться к комнате</td>
+      </tr>
+      <tr>
+        <td>GET</td>
+        <td>/api/questions/:grade</td>
+        <td>Получить вопрос по классу</td>
+      </tr>
+      <tr>
+        <td>GET</td>
+        <td>/api/zones</td>
+        <td>Список доступных зон</td>
+      </tr>
+    </table>
+
+    <h2>Генерация вопросов</h2>
+    <p>Вопросы генерируются динамически на сервере (не из статической базы), что обеспечивает бесконечное разнообразие:
+    </p>
+    <ul>
+      <li><strong>Шаблоны:</strong> для каждого класса/темы есть генератор с параметрами сложности</li>
+      <li><strong>Дистракторы:</strong> неправильные ответы генерируются «умно» — ±1, ±10, типичные ошибки</li>
+      <li><strong>Анти-чит:</strong> валидация ответов на сервере, таймер серверный</li>
+    </ul>
+
+    <h2>Roadmap</h2>
+    <table class="doc-table">
+      <tr>
+        <th>Фаза</th>
+        <th>Срок</th>
+        <th>Содержание</th>
+      </tr>
+      <tr>
+        <td>MVP (v0.1)</td>
+        <td>4 недели</td>
+        <td>1 зона, 6 воинов, PvE-бой, генератор задач 1–2 класса</td>
+      </tr>
+      <tr>
+        <td>Alpha (v0.5)</td>
+        <td>8 недель</td>
+        <td>3 зоны, 18 воинов, PvP по ссылке, прогрессия</td>
+      </tr>
+      <tr>
+        <td>Beta (v0.8)</td>
+        <td>12 недель</td>
+        <td>6 зон, 36 воинов, все классы, баланс, мобильная версия</td>
+      </tr>
+      <tr>
+        <td>Release (v1.0)</td>
+        <td>16 недель</td>
+        <td>Полировка, звук, анимации, аналитика для учителей</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ===== SECTION 7: PLAYABLE PROTOTYPE ===== -->
+  <div id="play" class="section fade-in">
+    <h1>🎮 Игровой прототип</h1>
+    <p>Выбери режим и попробуй боевую систему прямо сейчас!</p>
+
+    <div class="difficulty-select">
+      <button class="diff-btn active" onclick="setGrade(1)">1 класс</button>
+      <button class="diff-btn" onclick="setGrade(2)">2 класс</button>
+      <button class="diff-btn" onclick="setGrade(3)">3 класс</button>
+      <button class="diff-btn" onclick="setGrade(4)">4 класс</button>
+      <button class="diff-btn" onclick="setGrade(5)">5 класс</button>
+    </div>
+
+    <div class="game-container">
+      <div class="game-screen" id="gameScreen">
+        <!-- Dynamic content rendered by JS -->
+      </div>
+    </div>
+    <div style="margin-top:16px;">
+      <button class="game-btn" onclick="startAdventure()" id="adventureBtn">🗺️ Начать приключение</button>
+      <button class="game-btn" onclick="startQuickBattle()"
+        style="background:var(--color-secondary);color:var(--color-text);margin-top:8px;">⚡ Быстрый бой</button>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <script>
+    // ============ GAME DATA ============
+    const ELEMENTS = {
+      fire: { name: 'Огонь', emoji: '🔥', strong: ['wind', 'light'], weak: ['water', 'earth'] },
+      water: { name: 'Вода', emoji: '💧', strong: ['fire', 'earth'], weak: ['wind', 'light'] },
+      earth: { name: 'Земля', emoji: '🌍', strong: ['fire', 'wind'], weak: ['water', 'dark'] },
+      wind: { name: 'Ветер', emoji: '🌪️', strong: ['water', 'dark'], weak: ['fire', 'earth'] },
+      light: { name: 'Свет', emoji: '✨', strong: ['dark', 'water'], weak: ['fire', 'earth'] },
+      dark: { name: 'Тьма', emoji: '🌑', strong: ['light', 'earth'], weak: ['wind', 'water'] }
+    };
+
+    const ALL_WARRIORS = [
+      { id: 1, name: 'Огнехвост', emoji: '🦊', element: 'fire', rarity: 1, hp: 80, atk: 18, def: 8 },
+      { id: 2, name: 'Пламезмей', emoji: '🐉', element: 'fire', rarity: 2, hp: 130, atk: 25, def: 12 },
+      { id: 3, name: 'Вулканор', emoji: '🌋', element: 'fire', rarity: 3, hp: 170, atk: 32, def: 18 },
+      { id: 4, name: 'Инферно', emoji: '🔥', element: 'fire', rarity: 4, hp: 260, atk: 38, def: 22 },
+      { id: 5, name: 'Ручеёк', emoji: '🐟', element: 'water', rarity: 1, hp: 85, atk: 14, def: 12 },
+      { id: 6, name: 'Осьмикрат', emoji: '🐙', element: 'water', rarity: 2, hp: 125, atk: 22, def: 16 },
+      { id: 7, name: 'Глубинник', emoji: '🐋', element: 'water', rarity: 3, hp: 165, atk: 28, def: 22 },
+      { id: 8, name: 'Цунами', emoji: '🌊', element: 'water', rarity: 4, hp: 250, atk: 35, def: 28 },
+      { id: 9, name: 'Камнежук', emoji: '🐛', element: 'earth', rarity: 1, hp: 90, atk: 12, def: 14 },
+      { id: 10, name: 'Рогоскал', emoji: '🦏', element: 'earth', rarity: 2, hp: 140, atk: 20, def: 18 },
+      { id: 11, name: 'Горняк', emoji: '🏔️', element: 'earth', rarity: 3, hp: 180, atk: 26, def: 24 },
+      { id: 12, name: 'Титан', emoji: '⛰️', element: 'earth', rarity: 4, hp: 280, atk: 32, def: 30 },
+      { id: 13, name: 'Зефирка', emoji: '🕊️', element: 'wind', rarity: 1, hp: 70, atk: 16, def: 10 },
+      { id: 14, name: 'Штормокрыл', emoji: '🦅', element: 'wind', rarity: 2, hp: 115, atk: 24, def: 14 },
+      { id: 15, name: 'Ураган', emoji: '🌪️', element: 'wind', rarity: 3, hp: 155, atk: 30, def: 18 },
+      { id: 16, name: 'Торнадо', emoji: '🌀', element: 'wind', rarity: 4, hp: 240, atk: 36, def: 24 },
+      { id: 17, name: 'Светлячок', emoji: '🦋', element: 'light', rarity: 1, hp: 75, atk: 15, def: 11 },
+      { id: 18, name: 'Единорог', emoji: '🦄', element: 'light', rarity: 2, hp: 120, atk: 23, def: 15 },
+      { id: 19, name: 'Сиятель', emoji: '🌟', element: 'light', rarity: 3, hp: 160, atk: 30, def: 20 },
+      { id: 20, name: 'Солнцевод', emoji: '☀️', element: 'light', rarity: 4, hp: 255, atk: 36, def: 26 },
+      { id: 21, name: 'Тенекрыл', emoji: '🦇', element: 'dark', rarity: 1, hp: 78, atk: 17, def: 9 },
+      { id: 22, name: 'Ночной Волк', emoji: '🐺', element: 'dark', rarity: 2, hp: 128, atk: 24, def: 13 },
+      { id: 23, name: 'Мракобор', emoji: '👿', element: 'dark', rarity: 3, hp: 168, atk: 31, def: 19 },
+      { id: 24, name: 'Обсидиан', emoji: '💀', element: 'dark', rarity: 4, hp: 270, atk: 37, def: 25 }
+    ];
+
+    const ZONES = [
+      { id: 1, name: 'Поляна Начал', emoji: '🌿', element: 'fire', grade: 1, bossId: 4 },
+      { id: 2, name: 'Побережье Потоков', emoji: '🏖️', element: 'water', grade: 2, bossId: 8 },
+      { id: 3, name: 'Пещеры Глубин', emoji: '⛏️', element: 'earth', grade: 3, bossId: 12 },
+      { id: 4, name: 'Небесные Острова', emoji: '☁️', element: 'wind', grade: 4, bossId: 16 },
+      { id: 5, name: 'Храм Света', emoji: '🏛️', element: 'light', grade: 4, bossId: 20 },
+      { id: 6, name: 'Тёмная Крепость', emoji: '🌑', element: 'dark', grade: 5, bossId: 24 }
+    ];
+
+    // ============ GAME STATE ============
+    let gameState = {
+      grade: 1,
+      mode: 'menu',
+      playerTeam: [],
+      collectedWarriors: [],
+      currentZone: 0,
+      playerLevel: 1,
+      totalXP: 0,
+      combo: 0,
+      battleState: null,
+      mapData: null,
+      playerPos: null,
+      battlesWon: 0,
+      bossesDefeated: []
+    };
+
+    // ============ MATH QUESTION GENERATOR ============
+    function generateQuestion(grade) {
+      // EDU-BRIDGE: Use bridge for task generation
+      const task = EduBridge.generateTask();
+      return {
+        question: task.question,
+        answer: task.answer,
+        options: task.options
+      };
+    }
+
+    function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+    function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = randInt(0, i);[a[i], a[j]] = [a[j], a[i]]; } return a; }
+    function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+    function lcm(a, b) { return (a * b) / gcd(a, b); }
+
+    // ============ ELEMENT ADVANTAGE ============
+    function getElementMultiplier(atkEl, defEl) {
+      if (ELEMENTS[atkEl].strong.includes(defEl)) return 1.5;
+      if (ELEMENTS[atkEl].weak.includes(defEl)) return 0.7;
+      return 1.0;
+    }
+
+    // ============ DAMAGE FORMULA ============
+    function calculateDamage(attacker, defender, correct, answerTime) {
+      let speedMult = 1.0;
+      if (answerTime <= 3) speedMult = 1.5;
+      else if (answerTime <= 7) speedMult = 1.2;
+      else if (answerTime > 12) speedMult = 0.8;
+
+      const elemMult = getElementMultiplier(attacker.element, defender.element);
+      const correctMult = correct ? 1.0 : 0.3;
+      let dmg = (attacker.atk * 1.1 - defender.def * 0.5) * elemMult * speedMult * correctMult;
+      if (correct && answerTime <= 3 && Math.random() < 0.05) dmg *= 2;
+      return Math.max(1, Math.round(dmg));
+    }
+
+    // ============ UI NAVIGATION ============
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      event.target.classList.add('active');
+    }
+
+    function setGrade(g) {
+      gameState.grade = g;
+      document.querySelectorAll('.diff-btn').forEach((b, i) => b.classList.toggle('active', i + 1 === g));
+    }
+
+    // ============ MAP GENERATION ============
+    function generateMap(zone) {
+      const W = 7, H = 7;
+      const map = Array(H).fill(null).map(() => Array(W).fill('grass'));
+      // Place paths
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        if (Math.random() < 0.15) map[y][x] = 'wall';
+        else if (Math.random() < 0.25) map[y][x] = 'grass';
+        else map[y][x] = 'path';
+      }
+      // Place enemies
+      const enemies = [];
+      for (let i = 0; i < 5; i++) {
+        let ey, ex;
+        do { ey = randInt(0, H - 1); ex = randInt(0, W - 1); } while (map[ey][ex] === 'wall' || (ey === 0 && ex === 0));
+        map[ey][ex] = 'enemy';
+        const zoneWarriors = ALL_WARRIORS.filter(w => w.element === zone.element && w.rarity <= 3);
+        const weighted = [];
+        zoneWarriors.forEach(w => { for (let j = 0; j < (4 - w.rarity); j++) weighted.push(w); });
+        enemies.push({ x: ex, y: ey, warrior: { ...weighted[randInt(0, weighted.length - 1)], currentHp: null } });
+      }
+      // Place boss
+      map[H - 1][W - 1] = 'boss';
+      map[0][0] = 'player';
+
+      enemies.forEach(e => { e.warrior.currentHp = e.warrior.hp; });
+      const boss = ALL_WARRIORS.find(w => w.id === zone.bossId);
+
+      return { map, enemies, boss: { ...boss, currentHp: boss.hp }, width: W, height: H };
+    }
+
+    // ============ RENDER FUNCTIONS ============
+    function renderMap() {
+      const { map, width, height } = gameState.mapData;
+      const pos = gameState.playerPos;
+      let html = '<div style="padding:16px;"><h3 style="margin:0 0 8px;">';
+      html += `${ZONES[gameState.currentZone].emoji} ${ZONES[gameState.currentZone].name}</h3>`;
+      html += `<p style="font-size:12px;color:var(--color-text-secondary);margin:0 0 4px;">Побед: ${gameState.battlesWon} | XP: ${gameState.totalXP} | Combo: ${gameState.combo}x</p>`;
+      html += '<p style="font-size:11px;color:var(--color-text-secondary);margin:0 0 12px;">Кликни на соседнюю клетку чтобы двигаться. Встреть врагов 🗡️ и босса 👑!</p>';
+
+      // Team display
+      html += '<div class="team-display">';
+      gameState.playerTeam.forEach((w, i) => {
+        const dead = w.currentHp <= 0;
+        html += `<div class="team-slot ${dead ? 'dead' : ''}" title="${w.name}: ${w.currentHp}/${w.hp} HP">${w.emoji}</div>`;
+      });
+      html += '</div>';
+
+      html += '<div class="map-grid" style="grid-template-columns:repeat(' + width + ',1fr);">';
+      for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+        const cell = map[y][x];
+        const isPlayer = pos.x === x && pos.y === y;
+        let cls = 'map-cell';
+        let content = '';
+        if (isPlayer) { cls += ' player'; content = '🧙'; }
+        else if (cell === 'enemy') { cls += ' enemy'; content = '🗡️'; }
+        else if (cell === 'boss') { cls += ' boss'; content = '👑'; }
+        else if (cell === 'wall') { cls += ' wall'; content = '🪨'; }
+        else if (cell === 'grass') { cls += ' grass'; content = '🌱'; }
+        else if (cell === 'visited') { cls += ' visited'; content = '·'; }
+        else { cls += ' path'; }
+        html += `<div class="${cls}" onclick="movePlayer(${x},${y})">${content}</div>`;
+      }
+      html += '</div></div>';
+
+      document.getElementById('gameScreen').innerHTML = html;
+    }
+
+    function movePlayer(x, y) {
+      if (gameState.mode !== 'exploring') return;
+      const pos = gameState.playerPos;
+      const dx = Math.abs(x - pos.x), dy = Math.abs(y - pos.y);
+      if (dx + dy !== 1) return;
+      if (gameState.mapData.map[y][x] === 'wall') return;
+
+      const cell = gameState.mapData.map[y][x];
+      gameState.mapData.map[pos.y][pos.x] = 'visited';
+      gameState.playerPos = { x, y };
+
+      if (cell === 'enemy') {
+        const enemy = gameState.mapData.enemies.find(e => e.x === x && e.y === y);
+        if (enemy) {
+          gameState.mapData.map[y][x] = 'player';
+          startBattle(enemy.warrior, false);
+          return;
+        }
+      } else if (cell === 'boss') {
+        gameState.mapData.map[y][x] = 'player';
+        startBattle(gameState.mapData.boss, true);
+        return;
+      }
+      gameState.mapData.map[y][x] = 'player';
+      renderMap();
+    }
+
+    function startAdventure() {
+      // Give starter team
+      if (gameState.playerTeam.length === 0) {
+        const starters = shuffle(ALL_WARRIORS.filter(w => w.rarity === 1)).slice(0, 3);
+        gameState.playerTeam = starters.map(w => ({ ...w, currentHp: w.hp, level: 1, xp: 0 }));
+        gameState.collectedWarriors = [...gameState.playerTeam];
+      }
+      gameState.mode = 'exploring';
+      const zone = ZONES[gameState.currentZone];
+      gameState.grade = zone.grade;
+      gameState.mapData = generateMap(zone);
+      gameState.playerPos = { x: 0, y: 0 };
+      setGrade(zone.grade);
+      renderMap();
+    }
+
+    function startQuickBattle() {
+      if (gameState.playerTeam.length === 0) {
+        const starters = shuffle(ALL_WARRIORS.filter(w => w.rarity === 1)).slice(0, 3);
+        gameState.playerTeam = starters.map(w => ({ ...w, currentHp: w.hp, level: 1, xp: 0 }));
+        gameState.collectedWarriors = [...gameState.playerTeam];
+      }
+      // Heal team
+      gameState.playerTeam.forEach(w => w.currentHp = w.hp);
+      const enemies = ALL_WARRIORS.filter(w => w.rarity <= 2);
+      const enemy = { ...enemies[randInt(0, enemies.length - 1)] };
+      enemy.currentHp = enemy.hp;
+      gameState.mode = 'quickbattle';
+      startBattle(enemy, false);
+    }
+
+    function startBattle(enemyWarrior, isBoss) {
+      const activePlayer = gameState.playerTeam.find(w => w.currentHp > 0);
+      if (!activePlayer) { showResult(false); return; }
+
+      gameState.battleState = {
+        playerWarrior: activePlayer,
+        enemyWarrior: enemyWarrior,
+        isBoss,
+        turn: 0,
+        log: [],
+        questionStartTime: null,
+        currentQuestion: null
+      };
+      gameState.mode = 'battle';
+      renderBattle();
+    }
+
+    function renderBattle() {
+      const bs = gameState.battleState;
+      if (!bs) return;
+      const pw = bs.playerWarrior, ew = bs.enemyWarrior;
+
+      let html = '<div class="battle-arena">';
+
+      // Enemy
+      html += `<div class="combatant">
+    <span class="combatant-emoji">${ew.emoji}</span>
+    <div class="combatant-info">
+      <div class="combatant-name">${ew.emoji} ${ew.name} ${bs.isBoss ? '👑' : ''} <span class="badge badge-${ew.element}">${ELEMENTS[ew.element].name}</span></div>
+      <div class="hp-bar"><div class="hp-fill" style="width:${Math.max(0, (ew.currentHp / ew.hp) * 100)}%"></div></div>
+      <div class="hp-text">HP: ${Math.max(0, ew.currentHp)} / ${ew.hp}</div>
+    </div>
+  </div>`;
+
+      html += '<div class="vs-divider">⚔️ VS</div>';
+
+      // Player
+      html += `<div class="combatant">
+    <span class="combatant-emoji">${pw.emoji}</span>
+    <div class="combatant-info">
+      <div class="combatant-name">${pw.emoji} ${pw.name} <span class="badge badge-${pw.element}">${ELEMENTS[pw.element].name}</span></div>
+      <div class="hp-bar"><div class="hp-fill" style="width:${Math.max(0, (pw.currentHp / pw.hp) * 100)}%"></div></div>
+      <div class="hp-text">HP: ${Math.max(0, pw.currentHp)} / ${pw.hp}</div>
+    </div>
+  </div>`;
+
+      // Team
+      html += '<div class="team-display">';
+      gameState.playerTeam.forEach((w, i) => {
+        const isActive = w.id === pw.id && w.name === pw.name;
+        const dead = w.currentHp <= 0;
+        html += `<div class="team-slot ${isActive ? 'active' : ''} ${dead ? 'dead' : ''}" onclick="switchWarrior(${i})" title="${w.name}: ${w.currentHp}/${w.hp}">${w.emoji}</div>`;
+      });
+      html += '</div>';
+
+      // Question or attack button
+      if (bs.currentQuestion) {
+        const q = bs.currentQuestion;
+        html += `<div class="math-question fade-in">
+      <div class="question-text">${q.question}</div>
+      <div class="answer-grid">
+        ${q.options.map((opt, i) => `<button class="answer-btn" onclick="submitAnswer(${i})">${opt}</button>`).join('')}
+      </div>
+    </div>`;
+      } else {
+        html += `<div style="text-align:center;padding:16px;">
+      <button class="game-btn" onclick="attackTurn()" style="max-width:300px;margin:0 auto;">⚔️ Атаковать!</button>
+    </div>`;
+      }
+
+      html += '</div>';
+
+      // Battle log
+      html += '<div class="battle-log">';
+      bs.log.slice(-3).forEach(l => html += `<div>${l}</div>`);
+      html += '</div>';
+
+      document.getElementById('gameScreen').innerHTML = html;
+    }
+
+    function attackTurn() {
+      const q = generateQuestion();
+      gameState.battleState.currentQuestion = q;
+      gameState.battleState.questionStartTime = Date.now();
+      renderBattle();
+    }
+
+    function submitAnswer(idx) {
+      const bs = gameState.battleState;
+      if (!bs || !bs.currentQuestion) return;
+      const q = bs.currentQuestion;
+      const selected = q.options[idx];
+      // EDU-BRIDGE: Case-insensitive comparison
+      const correct = String(selected).toLowerCase().trim() === String(q.answer).toLowerCase().trim();
+      const elapsed = (Date.now() - bs.questionStartTime) / 1000;
+
+      // Disable buttons visually
+      const btns = document.querySelectorAll('.answer-btn');
+      btns.forEach((btn, i) => {
+        btn.disabled = true;
+        if (String(q.options[i]).toLowerCase().trim() === String(q.answer).toLowerCase().trim()) btn.classList.add('correct');
+        else if (i === idx && !correct) btn.classList.add('wrong');
+      });
+
+      // Calculate player damage to enemy
+      const playerDmg = calculateDamage(bs.playerWarrior, bs.enemyWarrior, correct, elapsed);
+      bs.enemyWarrior.currentHp -= playerDmg;
+
+      let speedLabel = elapsed <= 3 ? '⚡' : elapsed <= 7 ? '🔥' : elapsed <= 12 ? '✅' : '🐢';
+
+      if (correct) {
+        gameState.combo++;
+        const xp = Math.round(10 * gameState.grade * (1 + Math.min(gameState.combo, 5) * 0.1));
+        gameState.totalXP += xp;
+        if (bs.playerWarrior.xp !== undefined) bs.playerWarrior.xp += xp;
+        bs.log.push(`${speedLabel} Правильно! ${bs.playerWarrior.name} наносит ${playerDmg} урона! (+${xp} XP, combo ×${gameState.combo})`);
+      } else {
+        gameState.combo = 0;
+        bs.log.push(`❌ Неверно! Ответ: ${q.answer}. ${bs.playerWarrior.name} наносит слабый удар: ${playerDmg}`);
+      }
+
+      bs.currentQuestion = null;
+
+      setTimeout(() => {
+        // Check enemy defeated
+        if (bs.enemyWarrior.currentHp <= 0) {
+          bs.enemyWarrior.currentHp = 0;
+          gameState.battlesWon++;
+
+          // Collect warrior
+          if (!gameState.collectedWarriors.find(w => w.id === bs.enemyWarrior.id)) {
+            gameState.collectedWarriors.push({ ...bs.enemyWarrior });
+            bs.log.push(`🎉 ${bs.enemyWarrior.name} побеждён и присоединяется к команде!`);
+            if (gameState.playerTeam.length < 4) {
+              const newW = { ...bs.enemyWarrior, currentHp: bs.enemyWarrior.hp, level: 1, xp: 0 };
+              gameState.playerTeam.push(newW);
+            }
+          }
+
+          if (bs.isBoss) {
+            gameState.bossesDefeated.push(bs.enemyWarrior.id);
+            showBossVictory();
+          } else {
+            showResult(true);
+          }
+          return;
+        }
+
+        // Enemy attacks back
+        const enemyCorrect = Math.random() > 0.35;
+        const enemyDmg = calculateDamage(bs.enemyWarrior, bs.playerWarrior, enemyCorrect, randInt(3, 10));
+        bs.playerWarrior.currentHp -= enemyDmg;
+        bs.log.push(`${bs.enemyWarrior.emoji} ${bs.enemyWarrior.name} ${enemyCorrect ? 'атакует' : 'промахивается'}: ${enemyDmg} урона`);
+
+        if (bs.playerWarrior.currentHp <= 0) {
+          bs.playerWarrior.currentHp = 0;
+          const next = gameState.playerTeam.find(w => w.currentHp > 0);
+          if (next) {
+            bs.playerWarrior = next;
+            bs.log.push(`🔄 ${next.name} выходит на бой!`);
+          } else {
+            showResult(false);
+            return;
+          }
+        }
+        bs.turn++;
+        renderBattle();
+      }, 1200);
+
+      renderBattle();
+    }
+
+    function switchWarrior(idx) {
+      const w = gameState.playerTeam[idx];
+      if (!w || w.currentHp <= 0) return;
+      if (gameState.battleState && w.id === gameState.battleState.playerWarrior.id) return;
+      if (gameState.battleState) {
+        gameState.battleState.playerWarrior = w;
+        gameState.battleState.currentQuestion = null;
+        gameState.battleState.log.push(`🔄 ${w.name} выходит на бой!`);
+        renderBattle();
+      }
+    }
+
+    function showResult(won) {
+      gameState.mode = won ? 'exploring' : 'menu';
+      let html = '<div class="result-screen fade-in">';
+      if (won) {
+        html += `<div class="result-emoji">🏆</div>
+      <div class="result-title" style="color:var(--color-primary);">Победа!</div>
+      <div class="result-sub">XP: +${gameState.grade * 20} | Combo: ${gameState.combo} | Всего побед: ${gameState.battlesWon}</div>`;
+        if (gameState.mode === 'exploring') {
+          html += `<button class="game-btn" onclick="renderMap()">🗺️ Продолжить исследование</button>`;
+        } else {
+          html += `<button class="game-btn" onclick="startQuickBattle()">⚡ Ещё бой</button>`;
+        }
+      } else {
+        html += `<div class="result-emoji">💔</div>
+      <div class="result-title" style="color:var(--color-red-400);">Поражение</div>
+      <div class="result-sub">Не сдавайся! Попробуй ещё раз. XP сохранён!</div>`;
+        html += `<button class="game-btn" onclick="retryBattle()">🔄 Попробовать снова</button>`;
+      }
+      html += '</div>';
+      document.getElementById('gameScreen').innerHTML = html;
+    }
+
+    function showBossVictory() {
+      const boss = gameState.battleState.enemyWarrior;
+      gameState.mode = 'menu';
+      let html = '<div class="result-screen fade-in">';
+      html += `<div class="result-emoji">👑</div>
+    <div class="result-title" style="color:var(--color-primary);">Босс повержен!</div>
+    <div class="result-sub">${boss.emoji} ${boss.name} теперь в вашей команде!</div>
+    <p style="color:var(--color-text-secondary);font-size:13px;">Зона "${ZONES[gameState.currentZone].name}" пройдена!</p>`;
+      if (gameState.currentZone < ZONES.length - 1) {
+        html += `<button class="game-btn" onclick="nextZone()">➡️ Следующая зона</button>`;
+      } else {
+        html += `<div class="result-emoji" style="font-size:48px;margin-top:16px;">🎊</div>
+      <div class="result-title">Числоземье спасено!</div>`;
+      }
+      html += '</div>';
+      document.getElementById('gameScreen').innerHTML = html;
+    }
+
+    function nextZone() {
+      gameState.currentZone++;
+      gameState.playerTeam.forEach(w => w.currentHp = w.hp);
+      startAdventure();
+    }
+
+    function retryBattle() {
+      gameState.playerTeam.forEach(w => w.currentHp = w.hp);
+      if (gameState.mapData) {
+        gameState.mode = 'exploring';
+        renderMap();
+      } else {
+        startQuickBattle();
+      }
+    }
+
+    // ============ INITIAL RENDER ============
+    document.getElementById('gameScreen').innerHTML = `
+<div class="result-screen">
+  <div class="result-emoji">⚔️</div>
+  <div class="result-title">MathWarriors</div>
+  <div class="result-sub">Выбери класс сложности и нажми кнопку ниже чтобы начать!</div>
+  <div class="diff-selector" style="margin-bottom:20px;">
+    <button class="diff-btn active" onclick="setGrade(1)">1 кл</button>
+    <button class="diff-btn" onclick="setGrade(2)">2 кл</button>
+    <button class="diff-btn" onclick="setGrade(3)">3 кл</button>
+    <button class="diff-btn" onclick="setGrade(4)">4 кл</button>
+    <button class="diff-btn" onclick="setGrade(5)">5 кл</button>
+  </div>
+  <div style="display:flex;gap:12px;justify-content:center;">
+    <button class="game-btn" onclick="startAdventure()" style="max-width:200px;">🗺️ Приключение</button>
+    <button class="game-btn" onclick="startQuickBattle()" style="max-width:200px;">⚡ Быстрый бой</button>
+  </div>
+  <p style="font-size:12px;color:var(--color-text-secondary);">🗺️ Приключение — пройди 6 зон с боссами<br>⚡ Быстрый бой — тренировка</p>
+</div>`;
+  </script>
+</body>
+
+</html>

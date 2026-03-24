@@ -1,0 +1,2155 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🏎️ MathRacer — Гонки на Знаниях</title>
+  <style>
+    :root {
+      --color-bg: #0a0e17;
+      --color-surface: #131926;
+      --color-surface2: #1a2236;
+      --color-text: #e8ecf4;
+      --color-text-sec: #8892a8;
+      --color-accent: #00d4ff;
+      --color-accent2: #ff6b35;
+      --color-fire: #ff4444;
+      --color-green: #22cc88;
+      --color-gold: #ffd700;
+      --color-purple: #a855f7;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--color-bg);
+      color: var(--color-text);
+      overflow-x: hidden;
+    }
+
+    /* NAV */
+    .nav {
+      display: flex;
+      background: var(--color-surface);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-btn {
+      flex: 1;
+      padding: 14px 8px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-text-sec);
+      border: none;
+      background: none;
+      transition: all .2s;
+      border-bottom: 3px solid transparent;
+    }
+
+    .nav-btn:hover {
+      color: var(--color-text);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .nav-btn.active {
+      color: var(--color-accent);
+      border-bottom-color: var(--color-accent);
+      background: rgba(0, 212, 255, 0.05);
+    }
+
+    /* SECTIONS */
+    .section {
+      display: none;
+      padding: 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+      animation: fadeIn .3s;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--color-accent), var(--color-accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 {
+      font-size: 22px;
+      margin: 24px 0 12px;
+      color: var(--color-accent);
+      border-left: 4px solid var(--color-accent);
+      padding-left: 12px;
+    }
+
+    h3 {
+      font-size: 17px;
+      margin: 16px 0 8px;
+      color: var(--color-gold);
+    }
+
+    p,
+    li {
+      line-height: 1.7;
+      color: var(--color-text-sec);
+      font-size: 14px;
+    }
+
+    ul {
+      padding-left: 20px;
+      margin: 8px 0;
+    }
+
+    li {
+      margin: 4px 0;
+    }
+
+    .card {
+      background: var(--color-surface);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin: 16px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      margin: 2px;
+    }
+
+    .badge-common {
+      background: rgba(150, 150, 150, 0.2);
+      color: #aaa;
+    }
+
+    .badge-rare {
+      background: rgba(0, 150, 255, 0.15);
+      color: #4dabff;
+    }
+
+    .badge-epic {
+      background: rgba(168, 85, 247, 0.15);
+      color: var(--color-purple);
+    }
+
+    .badge-legendary {
+      background: rgba(255, 215, 0, 0.15);
+      color: var(--color-gold);
+    }
+
+    .badge-boss {
+      background: rgba(255, 68, 68, 0.15);
+      color: var(--color-fire);
+    }
+
+    .stat-bar {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      margin: 3px 0;
+      overflow: hidden;
+    }
+
+    .stat-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width .5s;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 13px;
+    }
+
+    th {
+      background: var(--color-surface2);
+      color: var(--color-accent);
+      padding: 10px 12px;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: var(--color-text-sec);
+    }
+
+    tr:hover td {
+      background: rgba(0, 212, 255, 0.03);
+    }
+
+    .formula {
+      background: var(--color-surface2);
+      border: 1px solid rgba(0, 212, 255, 0.15);
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      color: var(--color-accent);
+      margin: 10px 0;
+    }
+
+    /* GAME STYLES */
+    #gameSection {
+      padding: 16px;
+    }
+
+    .game-container {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .game-left {
+      flex: 1;
+      min-width: 400px;
+    }
+
+    .game-right {
+      width: 320px;
+    }
+
+    #raceCanvas {
+      background: #1a1a2e;
+      border-radius: var(--radius);
+      border: 2px solid rgba(0, 212, 255, 0.2);
+      display: block;
+      width: 100%;
+    }
+
+    .game-hud {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hud-item {
+      background: var(--color-surface);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      flex: 1;
+      min-width: 80px;
+      text-align: center;
+    }
+
+    .hud-item .val {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--color-accent);
+      display: block;
+    }
+
+    .hud-item .lbl {
+      color: var(--color-text-sec);
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+
+    .math-panel {
+      background: var(--color-surface);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-top: 12px;
+    }
+
+    .math-question {
+      font-size: 28px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--color-gold);
+      margin: 12px 0;
+      min-height: 40px;
+    }
+
+    .math-answers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .ans-btn {
+      padding: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      background: var(--color-surface2);
+      color: var(--color-text);
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .ans-btn:hover {
+      border-color: var(--color-accent);
+      background: rgba(0, 212, 255, 0.1);
+      transform: scale(1.03);
+    }
+
+    .ans-btn.correct {
+      border-color: var(--color-green);
+      background: rgba(34, 204, 136, 0.15);
+      color: var(--color-green);
+    }
+
+    .ans-btn.wrong {
+      border-color: var(--color-fire);
+      background: rgba(255, 68, 68, 0.15);
+      color: var(--color-fire);
+    }
+
+    .side-panel {
+      background: var(--color-surface);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .side-panel h4 {
+      font-size: 13px;
+      color: var(--color-accent);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .car-select {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 8px 0;
+    }
+
+    .car-opt {
+      padding: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .15s;
+      background: var(--color-surface2);
+    }
+
+    .car-opt:hover {
+      border-color: var(--color-accent);
+    }
+
+    .car-opt.selected {
+      border-color: var(--color-gold);
+      background: rgba(255, 215, 0, 0.08);
+    }
+
+    .car-opt .car-emoji {
+      font-size: 32px;
+      display: block;
+    }
+
+    .car-opt .car-name {
+      font-size: 11px;
+      color: var(--color-text-sec);
+      margin-top: 4px;
+    }
+
+    .upgrade-btn {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid rgba(255, 215, 0, 0.3);
+      border-radius: 8px;
+      background: rgba(255, 215, 0, 0.08);
+      color: var(--color-gold);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 4px 0;
+      transition: all .15s;
+    }
+
+    .upgrade-btn:hover {
+      background: rgba(255, 215, 0, 0.15);
+    }
+
+    .upgrade-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .start-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .start-btn:hover {
+      transform: scale(1.02);
+    }
+
+    .btn-race {
+      background: linear-gradient(135deg, var(--color-accent), #0088cc);
+      color: #fff;
+    }
+
+    .btn-boss {
+      background: linear-gradient(135deg, var(--color-fire), #cc2200);
+      color: #fff;
+    }
+
+    .race-log {
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 12px;
+    }
+
+    .race-log div {
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .log-good {
+      color: var(--color-green);
+    }
+
+    .log-bad {
+      color: var(--color-fire);
+    }
+
+    .log-info {
+      color: var(--color-accent);
+    }
+
+    .log-gold {
+      color: var(--color-gold);
+    }
+
+    .result-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 200;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .result-overlay.show {
+      display: flex;
+    }
+
+    .result-box {
+      background: var(--color-surface);
+      border-radius: var(--radius);
+      padding: 40px;
+      text-align: center;
+      max-width: 420px;
+      border: 2px solid var(--color-accent);
+    }
+
+    .result-box h2 {
+      border: none;
+      padding: 0;
+      margin: 0 0 16px;
+    }
+
+    .result-box .reward {
+      font-size: 24px;
+      color: var(--color-gold);
+      margin: 12px 0;
+    }
+
+    .result-box button {
+      margin-top: 16px;
+      padding: 12px 32px;
+      border: none;
+      border-radius: 8px;
+      background: var(--color-accent);
+      color: #000;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .track-select {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin: 8px 0;
+    }
+
+    .track-opt {
+      padding: 12px 8px;
+      border: 2px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .15s;
+      background: var(--color-surface2);
+      font-size: 12px;
+    }
+
+    .track-opt:hover {
+      border-color: var(--color-accent);
+    }
+
+    .track-opt.selected {
+      border-color: var(--color-accent);
+      background: rgba(0, 212, 255, 0.08);
+    }
+
+    .track-opt .track-icon {
+      font-size: 24px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .track-opt.locked {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .progress-track {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin: 8px 0;
+    }
+
+    .prog-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--color-text-sec);
+    }
+
+    .prog-dot.done {
+      background: rgba(0, 212, 255, 0.2);
+      color: var(--color-accent);
+    }
+
+    .prog-dot.current {
+      background: rgba(255, 215, 0, 0.2);
+      color: var(--color-gold);
+      border: 2px solid var(--color-gold);
+    }
+
+    .prog-line {
+      flex: 1;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .prog-line.done {
+      background: var(--color-accent);
+    }
+
+    @media(max-width:768px) {
+      .game-container {
+        flex-direction: column;
+      }
+
+      .game-right {
+        width: 100%;
+      }
+
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .track-select {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+  <script type="text/javascript" nonce="4bba9894b1404674aaa51c4af44"
+    src="//local.adguard.org?ts=1771904510859&amp;type=content-script&amp;dmn=ppl-ai-code-interpreter-files.s3.amazonaws.com&amp;url=https%3A%2F%2Fppl-ai-code-interpreter-files.s3.amazonaws.com%2Fweb%2Fdirect-files%2F678b3382e79f2b3e2a27db2a564e833f%2F94b73aa3-3200-4b85-a9ae-d044575931b5%2Fcanvas-app%2Findex.html%3Fresponse-content-disposition%3Dattachment%253B%2520filename%253DMathRacer%2520Game.html%253B%2520filename%252A%253DUTF-8%2527%2527MathRacer%252520Game.html%26AWSAccessKeyId%3DASIA2F3EMEYEQZPWY3F2%26Signature%3DxR2WfmSL1u11%252FoYsDjliO%252BmDPeg%253D%26x-amz-security-token%3DIQoJb3JpZ2luX2VjECcaCXVzLWVhc3QtMSJHMEUCIHxJdipP1i8uEBw6dCzJ3MkYL0Ox1ocfZY%252BWLbkfbWJDAiEAhpjbJFiNEI1Br58C2CZa5c0RmUYBgq7ij9shBq5QMnQq%252FAQI8P%252F%252F%252F%252F%252F%252F%252F%252F%252F%252FARABGgw2OTk3NTMzMDk3MDUiDHhIowA7crvgG0W46irQBBJqvVtPCzhWbouNwNqPMSIo5ae5bLqFxStf0CDNh1rbCqsvxuoTuLCepErNLFKFTpHb0nsFNcp2tEnurUTTzYE5g4oJ4DODG7pGgQFzo5VMiEXNgrqnikFaOfW3QX%252BQufXcvLBvkwNJIdtj04nCSi7rXIFpp5Jr7gN4aJrbTP8nlseWsU5Fv9PGgavErYNOvBix8vHDNvlv9BcCbylAYRrKr5yq5Ar0GAZaHyl7EyWTu3eWyQPv7IxD7k1LbbWRVGotEudolgV7roFmVRhXTxZZD%252FayTpvQijiN%252BwSs%252BuvW%252FPXG9hi1KPBn39NK6dgRU7MsqW8YpSr4A770i5ob%252F6P1TX5WRBBRm5OBbwHt29riP2yuu1WESvjF%252BPzwkUSufR3XgFy%252BcZhvFZzl2BoWGI2vTxkXmEwiAd4JBgomEdvk85qDKDJtrIg%252FYoxCPfsMJ%252BPF4gt09MyMQvTt4M8EFtwW0Uyz%252Fsnnv3a7%252BN4pAa37HybNPMU333A3QCXPOIBQeJpfO%252BaX%252FIy3QYrynb3rljoowOHcTKmgohEXwMhZyctT5a7tM53u2f1P%252FcrTVb3WXCn0sdNcVdUd8BJOv0RyHawU%252BTAvQQC0h1eVHleMF6hlSp%252FAxYzavo087sIWXYmZ0wsMAa95zJGFKQBJupJ6winbW6968IhaADlLK2UZku8KfISzQkSvECsUboR%252BbMlfyYiEAt1XJHUPVZ%252FiFD5dNsnq%252FtM5Iv%252B7MMmdUCK6IR6JslvDf4cEBGE%252FctcsFrXnxnE0delqzpWePKuVzDlMMEww6of1zAY6mAHNCRygddKEtW2WRwcWLFasnZqk%252FfzVrwt6141mG7kKuBBxJwCLfx%252BbgGEF%252FKzz%252F%252BJiA8wTQxI7AtFv9wlOnG74vBid1N0phG675TFemv%252BfNcVhUyR%252F%252F1w9uo9OwHuE802mzXJfJaImzwb0suEqhQg3G6d6KK2QZCsNhTBZqJ1Wq%252Bls%252FpJ0LV%252FKO5H2tdXpesntVE5qVOo%252BfQ%253D%253D%26Expires%3D1771915595&amp;app=comet.exe&amp;css=3&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1"></script>
+  <script type="text/javascript" nonce="4bba9894b1404674aaa51c4af44"
+    src="//local.adguard.org?ts=1771904510859&amp;name=AdGuard%20Extra&amp;name=AdGuard%20Popup%20Blocker&amp;type=user-script"></script>
+  <script src="edu-bridge.js"></script>
+</head>
+
+<body>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showSection('overview')">📋 Обзор</button>
+    <button class="nav-btn" onclick="showSection('mechanics')">⚙️ Механики</button>
+    <button class="nav-btn" onclick="showSection('cars')">🏎️ Автопарк</button>
+    <button class="nav-btn" onclick="showSection('tracks')">🏁 Трассы</button>
+    <button class="nav-btn" onclick="showSection('balance')">📊 Баланс</button>
+    <button class="nav-btn" onclick="showSection('tech')">💻 Техническая</button>
+    <button class="nav-btn" onclick="showSection('game')">🎮 Прототип</button>
+  </nav>
+
+  <!-- ==================== SECTION 1: OVERVIEW ==================== -->
+  <div id="overview" class="section active">
+    <h1>🏎️ MathRacer — Гонки на Знаниях</h1>
+    <p>Образовательная гоночная веб-игра, где скорость автомобиля зависит от правильных ответов по математике 1–5
+      класса. Покоряй трассы, улучшай свой автомобиль, побеждай боссов и соревнуйся с друзьями!</p>
+
+    <h2>Elevator Pitch</h2>
+    <div class="card">
+      <p><strong>«Представь: твой мозг — это двигатель. Каждый правильный ответ — нитро-ускорение. Каждая ошибка —
+          торможение. Собери мощный автомобиль, прокачай его и стань чемпионом MathRacer!»</strong></p>
+    </div>
+
+    <h2>Ключевая информация</h2>
+    <div class="card-grid">
+      <div class="card">
+        <h3>🎯 Жанр</h3>
+        <p>Образовательная аркадная гонка с элементами RPG-прогрессии</p>
+      </div>
+      <div class="card">
+        <h3>👥 Аудитория</h3>
+        <p>Дети 6–12 лет (1–5 класс), родители, учителя. Casual-геймеры, любители гонок</p>
+      </div>
+      <div class="card">
+        <h3>🖥️ Платформа</h3>
+        <p>Веб-браузер (десктоп + мобильные). HTML5 Canvas, адаптивный дизайн</p>
+      </div>
+      <div class="card">
+        <h3>🎮 Режимы</h3>
+        <p><strong>Одиночный:</strong> Карьера из 6 сезонов × 5 гонок + боссы<br><strong>PvP:</strong> Дуэль по ссылке в
+          реальном времени</p>
+      </div>
+    </div>
+
+    <h2>Столпы дизайна</h2>
+    <div class="card-grid">
+      <div class="card">
+        <h3>🧠 Обучение через скорость</h3>
+        <p>Математика встроена в core loop — быстрый правильный ответ = ускорение. Мотивация через адреналин, не
+          принуждение.</p>
+      </div>
+      <div class="card">
+        <h3>🏆 Прогрессия и награды</h3>
+        <p>Открытие новых машин, апгрейдов, трасс и сезонов. Каждая победа ощутимо усиливает игрока.</p>
+      </div>
+      <div class="card">
+        <h3>⚡ Доступность</h3>
+        <p>Нулевой барьер входа: открыл браузер — играешь. PvP — по ссылке, без регистрации.</p>
+      </div>
+    </div>
+
+    <h2>Core Gameplay Loop</h2>
+    <div class="card">
+      <div class="formula">
+        🏁 Выбрал трассу → 🏎️ Стартовал гонку → ❓ Получил вопрос → ✅ Ответил правильно = НИТРО-УСКОРЕНИЕ → ❌ Ошибся =
+        ТОРМОЖЕНИЕ → 🔄 Повтор до финиша → 💰 Награда + Очки → 🔧 Улучшил авто → 🏁 Следующая гонка...
+      </div>
+    </div>
+
+    <h2>Уникальные фичи</h2>
+    <ul>
+      <li><strong>Нитро = Знания:</strong> Правильный ответ даёт буст скорости. Серия ответов (комбо) = мега-нитро.</li>
+      <li><strong>Апгрейд-система:</strong> 4 параметра авто (двигатель, шины, нитро, корпус) с 5 уровнями каждый.</li>
+      <li><strong>Боссы-гонщики:</strong> Уникальные противники с особыми способностями (замедление, помехи).</li>
+      <li><strong>PvP по ссылке:</strong> Один создаёт комнату, второй входит по ссылке. Одинаковые вопросы, честная
+        дуэль.</li>
+      <li><strong>Адаптивная сложность:</strong> Математика подстраивается под уровень игрока.</li>
+    </ul>
+  </div>
+
+  <!-- ==================== SECTION 2: MECHANICS ==================== -->
+  <div id="mechanics" class="section">
+    <h1>⚙️ Игровые Механики</h1>
+
+    <h2>Механика гонки</h2>
+    <div class="card">
+      <h3>Как устроена гонка</h3>
+      <p>Гонка — это забег на дистанцию (метры). Каждый участник имеет текущую скорость и позицию на трассе. Каждые 2–4
+        секунды появляется математический вопрос. Правильный ответ даёт ускорение (нитро-буст), ошибка — замедление.</p>
+      <table>
+        <tr>
+          <th>Действие</th>
+          <th>Эффект на скорость</th>
+          <th>Бонус</th>
+        </tr>
+        <tr>
+          <td>✅ Правильный ответ (≤3 сек)</td>
+          <td>+25% базовой скорости</td>
+          <td>×1.5 нитро-множитель</td>
+        </tr>
+        <tr>
+          <td>✅ Правильный ответ (3–6 сек)</td>
+          <td>+15% базовой скорости</td>
+          <td>×1.2 нитро-множитель</td>
+        </tr>
+        <tr>
+          <td>✅ Правильный ответ (6–10 сек)</td>
+          <td>+8% базовой скорости</td>
+          <td>×1.0 нитро-множитель</td>
+        </tr>
+        <tr>
+          <td>❌ Неправильный ответ</td>
+          <td>−20% текущей скорости</td>
+          <td>Комбо сброшено</td>
+        </tr>
+        <tr>
+          <td>⏰ Время истекло (12 сек)</td>
+          <td>−30% текущей скорости</td>
+          <td>Комбо сброшено</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Система комбо</h3>
+      <p>Серия правильных ответов подряд увеличивает комбо-множитель, который усиливает каждый последующий буст:</p>
+      <table>
+        <tr>
+          <th>Комбо</th>
+          <th>Множитель ускорения</th>
+          <th>Визуал</th>
+        </tr>
+        <tr>
+          <td>1–2 ответа</td>
+          <td>×1.0</td>
+          <td>Обычный буст</td>
+        </tr>
+        <tr>
+          <td>3–4 ответа</td>
+          <td>×1.3</td>
+          <td>🔥 Огненный след</td>
+        </tr>
+        <tr>
+          <td>5–7 ответов</td>
+          <td>×1.6</td>
+          <td>⚡ Электрическая аура</td>
+        </tr>
+        <tr>
+          <td>8+ ответов</td>
+          <td>×2.0</td>
+          <td>🌟 МЕГА НИТРО</td>
+        </tr>
+      </table>
+    </div>
+
+    <h2>Система ускорения (Нитро)</h2>
+    <div class="card">
+      <h3>Формула скорости</h3>
+      <div class="formula">
+        boost = base_boost × (1 + engine_lvl × 0.12) × speed_mult × combo_mult × nitro_eff<br><br>
+        new_speed = min(current_speed + boost, max_speed)<br>
+        max_speed = 120 + tire_lvl × 15 + engine_lvl × 10<br><br>
+        Где:<br>
+        • base_boost = 20 км/ч<br>
+        • engine_lvl = уровень двигателя (0–5)<br>
+        • speed_mult = множитель за скорость ответа (1.5 / 1.2 / 1.0)<br>
+        • combo_mult = множитель комбо (1.0 – 2.0)<br>
+        • nitro_eff = 1 + nitro_lvl × 0.15 (эффективность нитро-системы)
+      </div>
+      <h3>Формула замедления</h3>
+      <div class="formula">
+        penalty = current_speed × 0.2 × (1 − body_lvl × 0.04)<br><br>
+        new_speed = max(current_speed − penalty, min_speed)<br>
+        min_speed = 30 км/ч (машина никогда не останавливается полностью)
+      </div>
+    </div>
+
+    <h2>Математические вопросы</h2>
+    <div class="card">
+      <table>
+        <tr>
+          <th>Класс</th>
+          <th>Темы</th>
+          <th>Примеры</th>
+        </tr>
+        <tr>
+          <td>1 класс</td>
+          <td>Сложение/вычитание до 20</td>
+          <td>7 + 5 = ?; 13 − 8 = ?</td>
+        </tr>
+        <tr>
+          <td>2 класс</td>
+          <td>Сложение/вычитание до 100, умножение начальное</td>
+          <td>34 + 28 = ?; 3 × 4 = ?</td>
+        </tr>
+        <tr>
+          <td>3 класс</td>
+          <td>Умножение/деление, порядок действий</td>
+          <td>7 × 8 = ?; 56 ÷ 7 = ?; 4 + 3 × 2 = ?</td>
+        </tr>
+        <tr>
+          <td>4 класс</td>
+          <td>Дроби, многозначные числа, площади</td>
+          <td>1/2 + 1/4 = ?; 234 × 5 = ?</td>
+        </tr>
+        <tr>
+          <td>5 класс</td>
+          <td>Десятичные дроби, проценты, уравнения</td>
+          <td>0.7 + 0.35 = ?; 20% от 150 = ?; x + 7 = 15</td>
+        </tr>
+      </table>
+    </div>
+
+    <h2>Система улучшений авто</h2>
+    <div class="card">
+      <p>Каждый автомобиль имеет 4 улучшаемых компонента. Каждый компонент можно улучшить до 5 уровня за монеты,
+        заработанные в гонках.</p>
+      <table>
+        <tr>
+          <th>Компонент</th>
+          <th>Эффект</th>
+          <th>Стоимость улучшения</th>
+        </tr>
+        <tr>
+          <td>🔧 Двигатель</td>
+          <td>+12% к силе буста за уровень</td>
+          <td>50 / 120 / 250 / 500 / 1000 🪙</td>
+        </tr>
+        <tr>
+          <td>🛞 Шины</td>
+          <td>+15 к макс. скорости за уровень</td>
+          <td>40 / 100 / 200 / 400 / 800 🪙</td>
+        </tr>
+        <tr>
+          <td>⚡ Нитро-система</td>
+          <td>+15% эффективности нитро за уровень</td>
+          <td>60 / 140 / 280 / 560 / 1100 🪙</td>
+        </tr>
+        <tr>
+          <td>🛡️ Корпус</td>
+          <td>−4% штрафа за ошибку за уровень</td>
+          <td>30 / 80 / 160 / 320 / 640 🪙</td>
+        </tr>
+      </table>
+    </div>
+
+    <h2>ИИ противников</h2>
+    <div class="card">
+      <p>AI-соперники «отвечают» на вопросы с определённой вероятностью и скоростью, зависящей от их класса:</p>
+      <table>
+        <tr>
+          <th>Тип AI</th>
+          <th>Точность</th>
+          <th>Скорость ответа</th>
+          <th>Где встречается</th>
+        </tr>
+        <tr>
+          <td>🟢 Новичок</td>
+          <td>50–60%</td>
+          <td>6–10 сек</td>
+          <td>Сезон 1–2</td>
+        </tr>
+        <tr>
+          <td>🟡 Средний</td>
+          <td>65–75%</td>
+          <td>4–7 сек</td>
+          <td>Сезон 2–4</td>
+        </tr>
+        <tr>
+          <td>🔴 Эксперт</td>
+          <td>80–90%</td>
+          <td>2–5 сек</td>
+          <td>Сезон 4–6</td>
+        </tr>
+        <tr>
+          <td>👑 Босс</td>
+          <td>85–95%</td>
+          <td>1.5–4 сек</td>
+          <td>Финал сезона</td>
+        </tr>
+      </table>
+    </div>
+
+    <h2>Боссы-гонщики</h2>
+    <div class="card">
+      <p>В конце каждого сезона — босс-гонка. Боссы имеют уникальные способности, усложняющие гонку:</p>
+      <table>
+        <tr>
+          <th>Босс</th>
+          <th>Сезон</th>
+          <th>Способность</th>
+        </tr>
+        <tr>
+          <td>🧊 Ледяной Дрифтер</td>
+          <td>1</td>
+          <td>Раз в 30 сек замораживает трассу: ваша скорость −15% на 5 сек</td>
+        </tr>
+        <tr>
+          <td>🌪️ Буря</td>
+          <td>2</td>
+          <td>Перемешивает варианты ответов каждый 3-й вопрос</td>
+        </tr>
+        <tr>
+          <td>👻 Фантом</td>
+          <td>3</td>
+          <td>Невидим на мини-карте, внезапные рывки</td>
+        </tr>
+        <tr>
+          <td>⚡ Вольт</td>
+          <td>4</td>
+          <td>Сокращает время на ответ до 8 сек</td>
+        </tr>
+        <tr>
+          <td>🔥 Инферно</td>
+          <td>5</td>
+          <td>Ускоряется каждые 20 сек. Нужно опережать!</td>
+        </tr>
+        <tr>
+          <td>🌟 Чемпион</td>
+          <td>6</td>
+          <td>Все способности боссов вместе (случайные)</td>
+        </tr>
+      </table>
+    </div>
+
+    <h2>PvP режим</h2>
+    <div class="card">
+      <h3>Как работает дуэль</h3>
+      <ol>
+        <li>Игрок 1 нажимает «Создать PvP» → получает уникальную ссылку</li>
+        <li>Игрок 2 переходит по ссылке → попадает в комнату</li>
+        <li>Оба видят обратный отсчёт 3-2-1-СТАРТ!</li>
+        <li>Оба получают ОДИНАКОВЫЕ вопросы одновременно</li>
+        <li>Кто первый правильно ответил — получает бо́льший буст</li>
+        <li>Побеждает тот, кто первым пересёк финиш</li>
+      </ol>
+      <h3>PvP баланс</h3>
+      <ul>
+        <li>Все авто нормализуются до Level 3 апгрейдов (для честности)</li>
+        <li>Вопросы по классу, выбранному хостом</li>
+        <li>Дистанция PvP: 500 метров (короткие динамичные дуэли)</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ==================== SECTION 3: CARS ==================== -->
+  <div id="cars" class="section">
+    <h1>🏎️ Автопарк</h1>
+    <p>24 автомобиля: 6 классов × 4 редкости. Каждый класс соответствует сезону карьеры.</p>
+
+    <h2>Классы автомобилей</h2>
+    <div class="card-grid" id="carRoster"></div>
+
+    <h2>Таблица характеристик</h2>
+    <div class="card">
+      <table>
+        <tr>
+          <th>Редкость</th>
+          <th>Базовая скорость</th>
+          <th>Макс. скорость</th>
+          <th>Буст-сила</th>
+          <th>Как получить</th>
+        </tr>
+        <tr>
+          <td><span class="badge badge-common">⭐ Обычный</span></td>
+          <td>60</td>
+          <td>120</td>
+          <td>×1.0</td>
+          <td>Стартовый / магазин 100🪙</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-rare">⭐⭐ Редкий</span></td>
+          <td>70</td>
+          <td>140</td>
+          <td>×1.15</td>
+          <td>Магазин 500🪙</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-epic">⭐⭐⭐ Эпический</span></td>
+          <td>80</td>
+          <td>160</td>
+          <td>×1.3</td>
+          <td>Магазин 1500🪙</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-legendary">👑 Легендарный</span></td>
+          <td>90</td>
+          <td>180</td>
+          <td>×1.5</td>
+          <td>Победа над боссом сезона</td>
+        </tr>
+      </table>
+    </div>
+
+    <h2>Система покупки и открытия</h2>
+    <div class="card">
+      <ul>
+        <li>🪙 Монеты зарабатываются за каждую гонку: победа = 50–200🪙 (зависит от позиции и комбо)</li>
+        <li>🏆 Легендарные авто нельзя купить — только выиграть у боссов</li>
+        <li>🔓 Каждый сезон открывает новый класс авто в магазине</li>
+        <li>🔧 Улучшения покупаются отдельно для каждого авто</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ==================== SECTION 4: TRACKS ==================== -->
+  <div id="tracks" class="section">
+    <h1>🏁 Трассы и Сезоны</h1>
+    <p>6 сезонов × 5 гонок + босс-финал = 36 гонок в карьере.</p>
+
+    <h2>Карта сезонов</h2>
+    <div class="card-grid" id="seasonMap"></div>
+
+    <h2>Структура сезона</h2>
+    <div class="card">
+      <table>
+        <tr>
+          <th>Гонка</th>
+          <th>Тип</th>
+          <th>Дистанция</th>
+          <th>Противники</th>
+          <th>Награда</th>
+        </tr>
+        <tr>
+          <td>1–2</td>
+          <td>Обычная</td>
+          <td>300 м</td>
+          <td>3 AI новичка</td>
+          <td>30–50 🪙</td>
+        </tr>
+        <tr>
+          <td>3–4</td>
+          <td>Сложная</td>
+          <td>400 м</td>
+          <td>3 AI средних</td>
+          <td>60–100 🪙</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>Квалификация</td>
+          <td>500 м</td>
+          <td>3 AI эксперта</td>
+          <td>120–180 🪙</td>
+        </tr>
+        <tr>
+          <td>БОСС</td>
+          <td>Босс-гонка</td>
+          <td>600 м</td>
+          <td>1 Босс</td>
+          <td>300 🪙 + Легендарное авто</td>
+        </tr>
+      </table>
+    </div>
+
+    <h2>Детали сезонов</h2>
+    <div class="card">
+      <table>
+        <tr>
+          <th>Сезон</th>
+          <th>Тема</th>
+          <th>Класс математики</th>
+          <th>Биом трассы</th>
+          <th>Босс</th>
+        </tr>
+        <tr>
+          <td>1. Городской старт</td>
+          <td>🏙️ Город</td>
+          <td>1 класс</td>
+          <td>Асфальт, парки</td>
+          <td>🧊 Ледяной Дрифтер</td>
+        </tr>
+        <tr>
+          <td>2. Побережье</td>
+          <td>🏖️ Пляж</td>
+          <td>2 класс</td>
+          <td>Набережная, мосты</td>
+          <td>🌪️ Буря</td>
+        </tr>
+        <tr>
+          <td>3. Горный перевал</td>
+          <td>⛰️ Горы</td>
+          <td>3 класс</td>
+          <td>Серпантин, тоннели</td>
+          <td>👻 Фантом</td>
+        </tr>
+        <tr>
+          <td>4. Пустыня</td>
+          <td>🏜️ Пески</td>
+          <td>4 класс</td>
+          <td>Дюны, каньоны</td>
+          <td>⚡ Вольт</td>
+        </tr>
+        <tr>
+          <td>5. Ночной мегаполис</td>
+          <td>🌃 Неон</td>
+          <td>5 класс</td>
+          <td>Шоссе, неон</td>
+          <td>🔥 Инферно</td>
+        </tr>
+        <tr>
+          <td>6. Финал Чемпионата</td>
+          <td>🏟️ Стадион</td>
+          <td>1–5 класс (микс)</td>
+          <td>Финальная арена</td>
+          <td>🌟 Чемпион</td>
+        </tr>
+      </table>
+    </div>
+
+    <h2>Награды за прохождение</h2>
+    <div class="card">
+      <table>
+        <tr>
+          <th>Достижение</th>
+          <th>Условие</th>
+          <th>Награда</th>
+        </tr>
+        <tr>
+          <td>🥉 Бронза трассы</td>
+          <td>Финиш 3-м</td>
+          <td>Базовые 🪙</td>
+        </tr>
+        <tr>
+          <td>🥈 Серебро трассы</td>
+          <td>Финиш 2-м</td>
+          <td>×1.5 🪙</td>
+        </tr>
+        <tr>
+          <td>🥇 Золото трассы</td>
+          <td>Финиш 1-м</td>
+          <td>×2 🪙 + звезда</td>
+        </tr>
+        <tr>
+          <td>⚡ Комбо-мастер</td>
+          <td>Комбо 8+ в гонке</td>
+          <td>+50 бонус 🪙</td>
+        </tr>
+        <tr>
+          <td>🎯 Безупречность</td>
+          <td>0 ошибок в гонке</td>
+          <td>+100 бонус 🪙</td>
+        </tr>
+        <tr>
+          <td>⏱️ Рекорд скорости</td>
+          <td>Побить рекорд трассы</td>
+          <td>Уникальная наклейка</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ==================== SECTION 5: BALANCE ==================== -->
+  <div id="balance" class="section">
+    <h1>📊 Баланс и Формулы</h1>
+
+    <h2>Экономика монет</h2>
+    <div class="card">
+      <h3>Доход за гонку</h3>
+      <div class="formula">
+        reward = base_reward × position_mult × (1 + combo_bonus/100) × season_mult<br><br>
+        Где:<br>
+        • base_reward: обычная=40, сложная=80, квалификация=150, босс=300<br>
+        • position_mult: 1-е место=2.0, 2-е=1.5, 3-е=1.0, 4-е=0.5<br>
+        • combo_bonus: макс_комбо × 5 (в процентах)<br>
+        • season_mult: 1.0 + (season−1) × 0.15
+      </div>
+      <h3>Расход: полная прокачка одного авто</h3>
+      <div class="formula">
+        Двигатель: 50+120+250+500+1000 = 1920 🪙<br>
+        Шины: 40+100+200+400+800 = 1540 🪙<br>
+        Нитро: 60+140+280+560+1100 = 2140 🪙<br>
+        Корпус: 30+80+160+320+640 = 1230 🪙<br>
+        ─────────────────────────<br>
+        ИТОГО: 6 830 🪙 на полную прокачку<br>
+        ≈ 50–70 гонок для одного авто
+      </div>
+    </div>
+
+    <h2>Кривая скорости</h2>
+    <div class="card">
+      <h3>Средняя скорость за гонку (расчёт)</h3>
+      <table>
+        <tr>
+          <th>Точность игрока</th>
+          <th>Ср. скорость (базовая)</th>
+          <th>Ср. скорость (full upgrade)</th>
+          <th>Время на 500м</th>
+        </tr>
+        <tr>
+          <td>100% (≤3с)</td>
+          <td>~95 км/ч</td>
+          <td>~155 км/ч</td>
+          <td>~12 сек</td>
+        </tr>
+        <tr>
+          <td>80% (смешанно)</td>
+          <td>~75 км/ч</td>
+          <td>~125 км/ч</td>
+          <td>~15 сек</td>
+        </tr>
+        <tr>
+          <td>60% (много ошибок)</td>
+          <td>~55 км/ч</td>
+          <td>~90 км/ч</td>
+          <td>~20 сек</td>
+        </tr>
+        <tr>
+          <td>40% (слабо)</td>
+          <td>~40 км/ч</td>
+          <td>~65 км/ч</td>
+          <td>~28 сек</td>
+        </tr>
+      </table>
+      <p><em>Типичная гонка длится 15–30 секунд, что поддерживает динамику и удерживает внимание.</em></p>
+    </div>
+
+    <h2>Баланс AI</h2>
+    <div class="card">
+      <div class="formula">
+        ai_speed_per_tick = base_ai_speed × (1 + random(-0.1, 0.1))<br><br>
+        Каждые question_interval секунд AI «отвечает»:<br>
+        • Шанс правильного ответа = accuracy (50–95%)<br>
+        • Если правильно: ai_boost = base_boost × ai_mult<br>
+        • Если неправильно: ai_penalty = current_speed × 0.15<br><br>
+        Рубберабандинг (чтобы гонка была увлекательной):<br>
+        • Если AI отстаёт на >100м: accuracy +5%, speed +3%<br>
+        • Если AI опережает на >100м: accuracy −5%, speed −3%
+      </div>
+    </div>
+
+    <h2>Адаптивная сложность</h2>
+    <div class="card">
+      <table>
+        <tr>
+          <th>Условие</th>
+          <th>Действие</th>
+        </tr>
+        <tr>
+          <td>3 ошибки подряд</td>
+          <td>Понизить сложность вопроса на 1 уровень</td>
+        </tr>
+        <tr>
+          <td>5 правильных подряд (≤4с)</td>
+          <td>Повысить сложность на 1 уровень</td>
+        </tr>
+        <tr>
+          <td>Игрок на 4-м месте 3 гонки подряд</td>
+          <td>Снизить AI accuracy на 5%</td>
+        </tr>
+        <tr>
+          <td>Игрок 1-е место 5 гонок подряд</td>
+          <td>Повысить AI accuracy на 5%</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ==================== SECTION 6: TECH ==================== -->
+  <div id="tech" class="section">
+    <h1>💻 Техническая документация</h1>
+
+    <h2>Архитектура</h2>
+    <div class="card">
+      <table>
+        <tr>
+          <th>Компонент</th>
+          <th>Технология</th>
+          <th>Назначение</th>
+        </tr>
+        <tr>
+          <td>Frontend</td>
+          <td>React + Next.js + HTML5 Canvas</td>
+          <td>UI, рендер гонки, анимации</td>
+        </tr>
+        <tr>
+          <td>Backend</td>
+          <td>Node.js + Express</td>
+          <td>API, авторизация, прогрессия</td>
+        </tr>
+        <tr>
+          <td>Realtime</td>
+          <td>Socket.IO + WebSocket</td>
+          <td>PvP, синхронизация гонок</td>
+        </tr>
+        <tr>
+          <td>Database</td>
+          <td>PostgreSQL</td>
+          <td>Профили, прогресс, статистика</td>
+        </tr>
+        <tr>
+          <td>Cache</td>
+          <td>Redis</td>
+          <td>PvP комнаты, сессии, pub/sub</td>
+        </tr>
+        <tr>
+          <td>Deploy</td>
+          <td>Vercel (front) + Railway (back)</td>
+          <td>CI/CD, масштабирование</td>
+        </tr>
+      </table>
+    </div>
+
+    <h2>PvP архитектура</h2>
+    <div class="card">
+      <h3>Поток создания дуэли</h3>
+      <div class="formula">
+        1. Host → POST /api/pvp/create → { room_id, link }<br>
+        2. Guest → GET /pvp/:room_id → подключение к Socket.IO комнате<br>
+        3. Оба подключены → сервер генерирует seed для вопросов<br>
+        4. Countdown 3-2-1 → broadcast('race:start')<br>
+        5. Каждые N сек → broadcast('question', {q, answers})<br>
+        6. Игрок отвечает → emit('answer', {choice, time})<br>
+        7. Сервер валидирует → обновляет позиции → broadcast('state')<br>
+        8. Кто-то пересёк финиш → broadcast('race:end', {winner, stats})
+      </div>
+      <h3>Антчит-меры</h3>
+      <ul>
+        <li>Все расчёты скорости — на сервере (server-authoritative)</li>
+        <li>Клиент отправляет только {answer_index, timestamp}</li>
+        <li>Сервер валидирует время ответа (min 0.3 сек, иначе бот)</li>
+        <li>Вопросы генерируются из seed на сервере</li>
+      </ul>
+    </div>
+
+    <h2>Структура данных</h2>
+    <div class="card">
+      <div class="formula">
+        // Player Profile<br>
+        {<br>
+        &nbsp;&nbsp;id: "uuid",<br>
+        &nbsp;&nbsp;name: "Игрок1",<br>
+        &nbsp;&nbsp;coins: 1250,<br>
+        &nbsp;&nbsp;current_season: 3,<br>
+        &nbsp;&nbsp;current_race: 2,<br>
+        &nbsp;&nbsp;cars: [<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;{ id: "city_common", upgrades: {engine:2, tires:3, nitro:1, body:2} },<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;{ id: "beach_rare", upgrades: {engine:0, tires:0, nitro:0, body:0} }<br>
+        &nbsp;&nbsp;],<br>
+        &nbsp;&nbsp;active_car: "city_common",<br>
+        &nbsp;&nbsp;stats: { races:45, wins:28, best_combo:12, total_correct:387 }<br>
+        }
+      </div>
+    </div>
+
+    <h2>Дорожная карта</h2>
+    <div class="card">
+      <table>
+        <tr>
+          <th>Этап</th>
+          <th>Срок</th>
+          <th>Содержание</th>
+        </tr>
+        <tr>
+          <td>MVP</td>
+          <td>4 недели</td>
+          <td>1 сезон, 4 авто, PvE, математика 1–2 класса, базовый UI</td>
+        </tr>
+        <tr>
+          <td>Альфа</td>
+          <td>8 недель</td>
+          <td>3 сезона, 12 авто, PvP по ссылке, система улучшений</td>
+        </tr>
+        <tr>
+          <td>Бета</td>
+          <td>12 недель</td>
+          <td>6 сезонов, 24 авто, все классы, мобильная версия</td>
+        </tr>
+        <tr>
+          <td>Релиз</td>
+          <td>16 недель</td>
+          <td>Полировка, звуки, анимации, аналитика для учителей</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ==================== SECTION 7: PLAYABLE GAME ==================== -->
+  <div id="game" class="section" id="gameSection">
+    <h1>🎮 Играбельный Прототип</h1>
+    <p style="margin-bottom:16px; color:var(--color-text-sec);">Полноценный прототип MathRacer. Выберите машину, трассу
+      и гоняйте!</p>
+
+    <div class="game-container">
+      <div class="game-left">
+        <div class="game-hud">
+          <div class="hud-item"><span class="val" id="hudPos">—</span><span class="lbl">Позиция</span></div>
+          <div class="hud-item"><span class="val" id="hudSpeed">0</span><span class="lbl">км/ч</span></div>
+          <div class="hud-item"><span class="val" id="hudCombo">0</span><span class="lbl">Комбо</span></div>
+          <div class="hud-item"><span class="val" id="hudDist">0м</span><span class="lbl">Дистанция</span></div>
+          <div class="hud-item"><span class="val" id="hudCoins">0</span><span class="lbl">🪙 Монеты</span></div>
+        </div>
+        <canvas id="raceCanvas" width="800" height="400"></canvas>
+        <div class="math-panel" id="mathPanel" style="display:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;color:var(--color-text-sec);">Вопрос:</span>
+            <span id="mathTimer" style="font-size:14px;color:var(--color-accent);">12с</span>
+          </div>
+          <div class="math-question" id="mathQ"></div>
+          <div class="math-answers" id="mathA"></div>
+        </div>
+      </div>
+      <div class="game-right">
+        <div class="side-panel">
+          <h4>🏎️ Выберите авто</h4>
+          <div class="car-select" id="carSelectUI"></div>
+        </div>
+        <div class="side-panel">
+          <h4>🏁 Выберите трассу</h4>
+          <div class="track-select" id="trackSelectUI"></div>
+        </div>
+        <div class="side-panel">
+          <h4>🔧 Улучшения</h4>
+          <div id="upgradeUI"></div>
+        </div>
+        <button class="start-btn btn-race" id="startRaceBtn" onclick="startRace()">🏁 НАЧАТЬ ГОНКУ</button>
+        <div class="side-panel" style="margin-top:12px;">
+          <h4>📜 Журнал гонки</h4>
+          <div class="race-log" id="raceLog">
+            <div class="log-info">Выберите авто и трассу для начала!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT OVERLAY -->
+  <div class="result-overlay" id="resultOverlay">
+    <div class="result-box">
+      <h2 id="resultTitle" style="color:var(--color-gold);">🏆</h2>
+      <div id="resultText" style="color:var(--color-text-sec);margin:8px 0;"></div>
+      <div class="reward" id="resultReward"></div>
+      <div id="resultStats" style="font-size:13px;color:var(--color-text-sec);margin:8px 0;"></div>
+      <button onclick="closeResult()">Продолжить</button>
+    </div>
+  </div>
+
+  <script>
+    // ===================== NAVIGATION =====================
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      event.target.classList.add('active');
+    }
+
+    // ===================== GAME DATA =====================
+    const CARS_DATA = [
+      {
+        cls: 'Городской', emoji: '🚗', rarities: [
+          { name: 'Жук', r: 'common', spd: 60, max: 120, mult: 1.0 },
+          { name: 'Седан', r: 'rare', spd: 70, max: 140, mult: 1.15 },
+          { name: 'Купе', r: 'epic', spd: 80, max: 160, mult: 1.3 },
+          { name: 'Молния', r: 'legendary', spd: 90, max: 180, mult: 1.5 }
+        ]
+      },
+      {
+        cls: 'Пляжный', emoji: '🚙', rarities: [
+          { name: 'Багги', r: 'common', spd: 62, max: 122, mult: 1.0 },
+          { name: 'Кабрио', r: 'rare', spd: 72, max: 142, mult: 1.15 },
+          { name: 'Серфер', r: 'epic', spd: 82, max: 162, mult: 1.3 },
+          { name: 'Волна', r: 'legendary', spd: 92, max: 182, mult: 1.5 }
+        ]
+      },
+      {
+        cls: 'Горный', emoji: '🚐', rarities: [
+          { name: 'Пикап', r: 'common', spd: 58, max: 118, mult: 1.0 },
+          { name: 'Внедорожник', r: 'rare', spd: 68, max: 138, mult: 1.15 },
+          { name: 'Рейнджер', r: 'epic', spd: 78, max: 158, mult: 1.3 },
+          { name: 'Лавина', r: 'legendary', spd: 88, max: 178, mult: 1.5 }
+        ]
+      },
+      {
+        cls: 'Пустынный', emoji: '🏎️', rarities: [
+          { name: 'Скаут', r: 'common', spd: 64, max: 124, mult: 1.0 },
+          { name: 'Рейдер', r: 'rare', spd: 74, max: 144, mult: 1.15 },
+          { name: 'Шторм', r: 'epic', spd: 84, max: 164, mult: 1.3 },
+          { name: 'Мираж', r: 'legendary', spd: 94, max: 184, mult: 1.5 }
+        ]
+      },
+      {
+        cls: 'Ночной', emoji: '🏁', rarities: [
+          { name: 'Стрит', r: 'common', spd: 66, max: 126, mult: 1.0 },
+          { name: 'Дрифтер', r: 'rare', spd: 76, max: 146, mult: 1.15 },
+          { name: 'Неон', r: 'epic', spd: 86, max: 166, mult: 1.3 },
+          { name: 'Призрак', r: 'legendary', spd: 96, max: 186, mult: 1.5 }
+        ]
+      },
+      {
+        cls: 'Чемпионский', emoji: '🏆', rarities: [
+          { name: 'Кадет', r: 'common', spd: 68, max: 128, mult: 1.0 },
+          { name: 'Профи', r: 'rare', spd: 78, max: 148, mult: 1.15 },
+          { name: 'Элита', r: 'epic', spd: 88, max: 168, mult: 1.3 },
+          { name: 'Чемпион', r: 'legendary', spd: 98, max: 190, mult: 1.5 }
+        ]
+      }
+    ];
+
+    const SEASONS = [
+      { name: 'Городской старт', icon: '🏙️', grade: 1, color: '#4dabff', dist: 300, bossName: '🧊 Ледяной Дрифтер' },
+      { name: 'Побережье', icon: '🏖️', grade: 2, color: '#22cc88', dist: 350, bossName: '🌪️ Буря' },
+      { name: 'Горный перевал', icon: '⛰️', grade: 3, color: '#a855f7', dist: 400, bossName: '👻 Фантом' },
+      { name: 'Пустыня', icon: '🏜️', grade: 4, color: '#ffa500', dist: 450, bossName: '⚡ Вольт' },
+      { name: 'Ночной мегаполис', icon: '🌃', grade: 5, color: '#ff6b9d', dist: 500, bossName: '🔥 Инферно' },
+      { name: 'Финал Чемпионата', icon: '🏟️', grade: 0, color: '#ffd700', dist: 600, bossName: '🌟 Чемпион' }
+    ];
+
+    const UPGRADE_COSTS = {
+      engine: [50, 120, 250, 500, 1000],
+      tires: [40, 100, 200, 400, 800],
+      nitro: [60, 140, 280, 560, 1100],
+      body: [30, 80, 160, 320, 640]
+    };
+    const UPGRADE_NAMES = { engine: '🔧 Двигатель', tires: '🛞 Шины', nitro: '⚡ Нитро', body: '🛡️ Корпус' };
+
+    // ===================== GAME STATE =====================
+    let gameState = {
+      coins: 200,
+      season: 0,
+      race: 0,
+      ownedCars: [{ clsIdx: 0, rarIdx: 0, upgrades: { engine: 0, tires: 0, nitro: 0, body: 0 } }],
+      selectedCar: 0,
+      selectedTrack: 0,
+      stats: { races: 0, wins: 0, bestCombo: 0, totalCorrect: 0 }
+    };
+
+    let raceState = null;
+    let raceInterval = null;
+    let questionTimer = null;
+    let qStartTime = 0;
+
+    // ===================== RENDER GDD SECTIONS =====================
+    function renderCarRoster() {
+      const el = document.getElementById('carRoster');
+      el.innerHTML = '';
+      CARS_DATA.forEach((cls, ci) => {
+        let html = `<div class="card"><h3>${cls.emoji} ${cls.cls}</h3>`;
+        cls.rarities.forEach(r => {
+          const bc = r.r === 'common' ? 'badge-common' : r.r === 'rare' ? 'badge-rare' : r.r === 'epic' ? 'badge-epic' : 'badge-legendary';
+          html += `<div style="margin:6px 0;display:flex;align-items:center;gap:8px;"><span class="badge ${bc}">${r.name}</span><span style="font-size:11px;color:var(--color-text-sec)">SPD:${r.spd} MAX:${r.max} ×${r.mult}</span></div>`;
+        });
+        html += '</div>';
+        el.innerHTML += html;
+      });
+    }
+
+    function renderSeasonMap() {
+      const el = document.getElementById('seasonMap');
+      el.innerHTML = '';
+      SEASONS.forEach((s, i) => {
+        el.innerHTML += `<div class="card" style="border-left:4px solid ${s.color};">
+      <h3>${s.icon} Сезон ${i + 1}: ${s.name}</h3>
+      <p>Класс: ${s.grade === 0 ? '1–5 (микс)' : s.grade}<br>Дистанция: ${s.dist}м<br>Босс: ${s.bossName}</p>
+    </div>`;
+      });
+    }
+
+    // ===================== GAME UI =====================
+    function renderCarSelect() {
+      const el = document.getElementById('carSelectUI');
+      el.innerHTML = '';
+      gameState.ownedCars.forEach((car, i) => {
+        const data = CARS_DATA[car.clsIdx].rarities[car.rarIdx];
+        const cls = i === gameState.selectedCar ? 'car-opt selected' : 'car-opt';
+        el.innerHTML += `<div class="${cls}" onclick="selectCar(${i})">
+      <span class="car-emoji">${CARS_DATA[car.clsIdx].emoji}</span>
+      <span class="car-name">${data.name}</span>
+    </div>`;
+      });
+    }
+
+    function renderTrackSelect() {
+      const el = document.getElementById('trackSelectUI');
+      el.innerHTML = '';
+      SEASONS.forEach((s, i) => {
+        const locked = i > gameState.season;
+        const sel = i === gameState.selectedTrack && !locked;
+        const cls = locked ? 'track-opt locked' : sel ? 'track-opt selected' : 'track-opt';
+        el.innerHTML += `<div class="${cls}" onclick="${locked ? '' : 'selectTrack(' + i + ')'}">
+      <span class="track-icon">${s.icon}</span>
+      ${locked ? '🔒' : s.name.split(' ')[0]}
+    </div>`;
+      });
+    }
+
+    function renderUpgrades() {
+      const el = document.getElementById('upgradeUI');
+      if (gameState.ownedCars.length === 0) { el.innerHTML = ''; return; }
+      const car = gameState.ownedCars[gameState.selectedCar];
+      let html = '';
+      for (const [key, name] of Object.entries(UPGRADE_NAMES)) {
+        const lvl = car.upgrades[key];
+        const maxed = lvl >= 5;
+        const cost = maxed ? '—' : UPGRADE_COSTS[key][lvl];
+        const canAfford = !maxed && gameState.coins >= cost;
+        html += `<div style="display:flex;align-items:center;gap:8px;margin:6px 0;">
+      <span style="font-size:12px;width:100px;">${name} Lv${lvl}</span>
+      <div class="stat-bar" style="flex:1;"><div class="stat-fill" style="width:${lvl * 20}%;background:var(--color-accent);"></div></div>
+      <button class="upgrade-btn" style="width:auto;padding:4px 10px;" ${canAfford ? `onclick="buyUpgrade('${key}')"` : 'disabled'}>
+        ${maxed ? 'MAX' : cost + '🪙'}
+      </button>
+    </div>`;
+      }
+      el.innerHTML = html;
+    }
+
+    function selectCar(i) { gameState.selectedCar = i; renderCarSelect(); renderUpgrades(); }
+    function selectTrack(i) { if (i <= gameState.season) { gameState.selectedTrack = i; renderTrackSelect(); } }
+
+    function buyUpgrade(key) {
+      const car = gameState.ownedCars[gameState.selectedCar];
+      const lvl = car.upgrades[key];
+      if (lvl >= 5) return;
+      const cost = UPGRADE_COSTS[key][lvl];
+      if (gameState.coins < cost) return;
+      gameState.coins -= cost;
+      car.upgrades[key]++;
+      document.getElementById('hudCoins').textContent = gameState.coins;
+      renderUpgrades();
+      addLog('🔧 Улучшено: ' + UPGRADE_NAMES[key] + ' → Lv' + (lvl + 1), 'log-gold');
+    }
+
+    // ===================== MATH QUESTION GENERATOR =====================
+    function genQuestion(grade) {
+      // EDU-BRIDGE: Use bridge for task generation
+      const task = EduBridge.generateTask();
+      return {
+        q: task.question,
+        correct: String(task.answer),
+        answers: task.options,
+        isFraction: false
+      };
+    }
+
+    // ===================== RACE ENGINE =====================
+    function startRace() {
+      if (raceState && raceState.running) return;
+
+      const carData = gameState.ownedCars[gameState.selectedCar];
+      const carInfo = CARS_DATA[carData.clsIdx].rarities[carData.rarIdx];
+      const season = SEASONS[gameState.selectedTrack];
+      const dist = season.dist;
+      const grade = season.grade;
+
+      const eLvl = carData.upgrades.engine;
+      const tLvl = carData.upgrades.tires;
+      const nLvl = carData.upgrades.nitro;
+      const bLvl = carData.upgrades.body;
+
+      const maxSpd = carInfo.max + tLvl * 15 + eLvl * 10;
+
+      // AI racers
+      const aiCount = 3;
+      const aiAccBase = 0.5 + gameState.selectedTrack * 0.08;
+      const ais = [];
+      for (let i = 0; i < aiCount; i++) {
+        ais.push({
+          name: ['Ботик', 'Спиди', 'Расти'][i],
+          emoji: ['🚕', '🚙', '🚓'][i],
+          pos: 0,
+          speed: 50 + Math.random() * 10 + gameState.selectedTrack * 5,
+          accuracy: Math.min(aiAccBase + i * 0.05 + Math.random() * 0.05, 0.92),
+          maxSpeed: 110 + gameState.selectedTrack * 12 + i * 5,
+        });
+      }
+
+      raceState = {
+        running: true,
+        finished: false,
+        player: {
+          pos: 0,
+          speed: carInfo.spd,
+          maxSpeed: maxSpd,
+          boostMult: carInfo.mult,
+          engineLvl: eLvl,
+          nitroLvl: nLvl,
+          bodyLvl: bLvl,
+          combo: 0,
+          bestCombo: 0,
+          correct: 0,
+          wrong: 0,
+          name: '🏎️ Вы',
+        },
+        ais,
+        dist,
+        grade,
+        questionActive: false,
+        qTimeout: null,
+        time: 0,
+        questionCount: 0,
+        nextQAt: 1.5,
+      };
+
+      document.getElementById('mathPanel').style.display = 'block';
+      document.getElementById('startRaceBtn').disabled = true;
+      document.getElementById('raceLog').innerHTML = '';
+      addLog('🏁 ГОНКА НАЧАЛАСЬ! Дистанция: ' + dist + 'м', 'log-info');
+
+      if (raceInterval) clearInterval(raceInterval);
+      raceInterval = setInterval(raceTick, 50);
+    }
+
+    function raceTick() {
+      if (!raceState || !raceState.running) return;
+      const dt = 0.05; // 50ms
+      raceState.time += dt;
+      const rs = raceState;
+
+      // Move player
+      rs.player.pos += rs.player.speed * dt * 0.3;
+
+      // Move AIs
+      rs.ais.forEach(ai => {
+        // Rubber-banding
+        const diff = ai.pos - rs.player.pos;
+        let accMod = 0;
+        if (diff > 80) accMod = -0.03;
+        else if (diff < -80) accMod = 0.03;
+
+        // AI "answers" periodically
+        if (Math.random() < 0.02) {
+          const correct = Math.random() < (ai.accuracy + accMod);
+          if (correct) {
+            ai.speed = Math.min(ai.speed + 8 + Math.random() * 5, ai.maxSpeed);
+          } else {
+            ai.speed = Math.max(ai.speed - ai.speed * 0.12, 30);
+          }
+        }
+        ai.speed += (Math.random() - 0.5) * 0.5;
+        ai.speed = Math.max(30, Math.min(ai.speed, ai.maxSpeed));
+        ai.pos += ai.speed * dt * 0.3;
+      });
+
+      // Spawn question
+      if (!rs.questionActive && rs.time >= rs.nextQAt) {
+        spawnQuestion();
+      }
+
+      // Check finish
+      const allRacers = [{ name: rs.player.name, pos: rs.player.pos, isPlayer: true }, ...rs.ais.map(a => ({ name: a.emoji + ' ' + a.name, pos: a.pos, isPlayer: false }))];
+      allRacers.sort((a, b) => b.pos - a.pos);
+      const playerPlace = allRacers.findIndex(r => r.isPlayer) + 1;
+
+      // Update HUD
+      document.getElementById('hudPos').textContent = playerPlace + '/4';
+      document.getElementById('hudSpeed').textContent = Math.round(rs.player.speed);
+      document.getElementById('hudCombo').textContent = rs.player.combo;
+      document.getElementById('hudDist').textContent = Math.round(rs.player.pos) + 'м';
+
+      // Natural deceleration
+      rs.player.speed = Math.max(rs.player.speed - 0.15, 35);
+
+      // Draw
+      drawRace(allRacers, playerPlace);
+
+      // Finish check
+      const finishedCount = allRacers.filter(r => r.pos >= rs.dist).length;
+      if (rs.player.pos >= rs.dist || finishedCount >= 3) {
+        endRace(playerPlace);
+      }
+    }
+
+    function spawnQuestion() {
+      const rs = raceState;
+      rs.questionActive = true;
+      rs.questionCount++;
+      const qData = genQuestion(rs.grade);
+      rs._currentQ = qData;
+      qStartTime = Date.now();
+
+      document.getElementById('mathQ').textContent = qData.q;
+      const aEl = document.getElementById('mathA');
+      aEl.innerHTML = '';
+      qData.answers.forEach((a, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'ans-btn';
+        btn.textContent = a;
+        btn.onclick = () => answerQuestion(i);
+        aEl.appendChild(btn);
+      });
+
+      // Timer
+      let timeLeft = 12;
+      document.getElementById('mathTimer').textContent = timeLeft + 'с';
+      if (rs.qTimeout) clearInterval(rs.qTimeout);
+      rs.qTimeout = setInterval(() => {
+        timeLeft--;
+        document.getElementById('mathTimer').textContent = timeLeft + 'с';
+        if (timeLeft <= 0) {
+          clearInterval(rs.qTimeout);
+          handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function answerQuestion(idx) {
+      const rs = raceState;
+      if (!rs.questionActive) return;
+      rs.questionActive = false;
+      clearInterval(rs.qTimeout);
+
+      const qData = rs._currentQ;
+      const chosen = qData.answers[idx];
+      // EDU-BRIDGE: Case-insensitive comparison
+      const isCorrect = String(chosen).toLowerCase().trim() === String(qData.correct).toLowerCase().trim();
+      const elapsed = (Date.now() - qStartTime) / 1000;
+
+      const btns = document.querySelectorAll('.ans-btn');
+      btns.forEach((b, i) => {
+        if (String(qData.answers[i]).toLowerCase().trim() === String(qData.correct).toLowerCase().trim()) b.classList.add('correct');
+        else if (i === idx && !isCorrect) b.classList.add('wrong');
+        b.onclick = null;
+      });
+
+      if (isCorrect) {
+        rs.player.correct++;
+        rs.player.combo++;
+        if (rs.player.combo > rs.player.bestCombo) rs.player.bestCombo = rs.player.combo;
+
+        let speedMult = elapsed <= 3 ? 1.5 : elapsed <= 6 ? 1.2 : 1.0;
+        let comboMult = rs.player.combo <= 2 ? 1.0 : rs.player.combo <= 4 ? 1.3 : rs.player.combo <= 7 ? 1.6 : 2.0;
+        let nitroEff = 1 + rs.player.nitroLvl * 0.15;
+        let boost = 20 * (1 + rs.player.engineLvl * 0.12) * speedMult * comboMult * nitroEff * rs.player.boostMult;
+
+        rs.player.speed = Math.min(rs.player.speed + boost, rs.player.maxSpeed);
+
+        const comboTxt = rs.player.combo >= 8 ? '🌟МЕГА!' : rs.player.combo >= 5 ? '⚡' : rs.player.combo >= 3 ? '🔥' : '';
+        addLog(`✅ Верно! +${Math.round(boost)} км/ч ${comboTxt} Комбо ×${rs.player.combo}`, 'log-good');
+      } else {
+        rs.player.wrong++;
+        rs.player.combo = 0;
+        const penalty = rs.player.speed * 0.2 * (1 - rs.player.bodyLvl * 0.04);
+        rs.player.speed = Math.max(rs.player.speed - penalty, 35);
+        addLog(`❌ Ошибка! Ответ: ${qData.correct}. −${Math.round(penalty)} км/ч`, 'log-bad');
+      }
+
+      rs.nextQAt = raceState.time + 2.5 + Math.random() * 1.5;
+
+      setTimeout(() => {
+        btns.forEach(b => { b.classList.remove('correct', 'wrong'); });
+        document.getElementById('mathQ').textContent = '...';
+        document.getElementById('mathA').innerHTML = '<div style="text-align:center;color:var(--color-text-sec);grid-column:span 2;">Следующий вопрос...</div>';
+      }, 800);
+    }
+
+    function handleTimeout() {
+      const rs = raceState;
+      if (!rs.questionActive) return;
+      rs.questionActive = false;
+      rs.player.combo = 0;
+      rs.player.wrong++;
+      const penalty = rs.player.speed * 0.3 * (1 - rs.player.bodyLvl * 0.04);
+      rs.player.speed = Math.max(rs.player.speed - penalty, 35);
+      addLog(`⏰ Время вышло! −${Math.round(penalty)} км/ч`, 'log-bad');
+      rs.nextQAt = raceState.time + 2;
+      document.getElementById('mathQ').textContent = '...';
+      document.getElementById('mathA').innerHTML = '';
+    }
+
+    function endRace(place) {
+      raceState.running = false;
+      raceState.finished = true;
+      clearInterval(raceInterval);
+      clearInterval(raceState.qTimeout);
+      document.getElementById('mathPanel').style.display = 'none';
+      document.getElementById('startRaceBtn').disabled = false;
+
+      const rs = raceState;
+      const posMult = place === 1 ? 2.0 : place === 2 ? 1.5 : place === 3 ? 1.0 : 0.5;
+      const comboBonus = rs.player.bestCombo * 5;
+      const seasonMult = 1.0 + gameState.selectedTrack * 0.15;
+      const baseReward = 40 + gameState.selectedTrack * 15;
+      let reward = Math.round(baseReward * posMult * (1 + comboBonus / 100) * seasonMult);
+
+      gameState.coins += reward;
+      gameState.stats.races++;
+      if (place === 1) gameState.stats.wins++;
+      if (rs.player.bestCombo > gameState.stats.bestCombo) gameState.stats.bestCombo = rs.player.bestCombo;
+      gameState.stats.totalCorrect += rs.player.correct;
+
+      const medals = ['', '🥇', '🥈', '🥉', '4-е'];
+      document.getElementById('resultTitle').textContent = place === 1 ? '🏆 ПОБЕДА!' : place <= 3 ? medals[place] + ' Финиш ' + place + '-м!' : '😤 Не повезло!';
+      document.getElementById('resultText').innerHTML = `Дистанция ${rs.dist}м за ${rs.time.toFixed(1)}с`;
+      document.getElementById('resultReward').textContent = `+${reward} 🪙`;
+      document.getElementById('resultStats').innerHTML = `Правильно: ${rs.player.correct} | Ошибок: ${rs.player.wrong} | Лучшее комбо: ${rs.player.bestCombo}`;
+      document.getElementById('resultOverlay').classList.add('show');
+      document.getElementById('hudCoins').textContent = gameState.coins;
+
+      // Progress
+      if (place <= 2) {
+        gameState.race++;
+        if (gameState.race > 5 && gameState.season < 5) {
+          gameState.season++;
+          gameState.race = 0;
+          // Unlock new car
+          if (gameState.season < CARS_DATA.length) {
+            gameState.ownedCars.push({ clsIdx: gameState.season, rarIdx: 0, upgrades: { engine: 0, tires: 0, nitro: 0, body: 0 } });
+            addLog(`🎉 Новый сезон! Открыт ${CARS_DATA[gameState.season].cls} класс!`, 'log-gold');
+          }
+        }
+      }
+
+      renderCarSelect();
+      renderTrackSelect();
+      renderUpgrades();
+    }
+
+    function closeResult() {
+      document.getElementById('resultOverlay').classList.remove('show');
+    }
+
+    // ===================== RACE RENDERER =====================
+    function drawRace(racers, playerPlace) {
+      const canvas = document.getElementById('raceCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      const rs = raceState;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Sky gradient
+      const sky = ctx.createLinearGradient(0, 0, 0, H * 0.4);
+      sky.addColorStop(0, '#0a0e27');
+      sky.addColorStop(1, '#1a2d4a');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H * 0.4);
+
+      // Ground
+      const ground = ctx.createLinearGradient(0, H * 0.4, 0, H);
+      ground.addColorStop(0, '#2a3a2a');
+      ground.addColorStop(1, '#1a2a1a');
+      ctx.fillStyle = ground;
+      ctx.fillRect(0, H * 0.4, W, H * 0.6);
+
+      // Road
+      const roadY = H * 0.5;
+      const roadH = H * 0.35;
+      ctx.fillStyle = '#333844';
+      ctx.fillRect(0, roadY, W, roadH);
+
+      // Road lines
+      const scroll = (rs.player.pos * 8) % 60;
+      ctx.strokeStyle = '#ffd700';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([20, 20]);
+      ctx.lineDashOffset = -scroll;
+      for (let lane = 1; lane <= 3; lane++) {
+        const ly = roadY + (roadH / 4) * lane;
+        ctx.beginPath();
+        ctx.moveTo(0, ly);
+        ctx.lineTo(W, ly);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // Road edges
+      ctx.fillStyle = '#ff4444';
+      const edgeScroll = scroll;
+      for (let x = -60 + edgeScroll % 60; x < W + 60; x += 60) {
+        ctx.fillStyle = (Math.floor(x / 30) % 2 === 0) ? '#ff4444' : '#ffffff';
+        ctx.fillRect(x, roadY - 4, 30, 4);
+        ctx.fillRect(x, roadY + roadH, 30, 4);
+      }
+
+      // Draw racers on road
+      const allSorted = [{ pos: rs.player.pos, name: 'Вы', emoji: '🏎️', isPlayer: true, speed: rs.player.speed },
+      ...rs.ais.map(a => ({ pos: a.pos, name: a.name, emoji: a.emoji, isPlayer: false, speed: a.speed }))];
+      allSorted.sort((a, b) => a.pos - b.pos);
+
+      allSorted.forEach((r, i) => {
+        const relPos = (r.pos - rs.player.pos) / rs.dist;
+        const screenX = W * 0.15 + relPos * W * 0.7 + W * 0.35;
+        const laneY = roadY + roadH * 0.2 + (i * roadH * 0.2);
+
+        if (screenX < -50 || screenX > W + 50) return;
+
+        // Car body
+        const carW = r.isPlayer ? 48 : 38;
+        const carH = r.isPlayer ? 22 : 18;
+
+        if (r.isPlayer) {
+          // Player car - gradient
+          const cg = ctx.createLinearGradient(screenX - carW / 2, laneY, screenX + carW / 2, laneY);
+          cg.addColorStop(0, '#00aaff');
+          cg.addColorStop(1, '#0066cc');
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.roundRect(screenX - carW / 2, laneY - carH / 2, carW, carH, 6);
+          ctx.fill();
+
+          // Windshield
+          ctx.fillStyle = 'rgba(100,200,255,0.6)';
+          ctx.fillRect(screenX + carW / 4 - 4, laneY - carH / 2 + 3, 12, carH - 6);
+
+          // Wheels
+          ctx.fillStyle = '#222';
+          ctx.fillRect(screenX - carW / 2 + 2, laneY - carH / 2 - 3, 8, 4);
+          ctx.fillRect(screenX - carW / 2 + 2, laneY + carH / 2 - 1, 8, 4);
+          ctx.fillRect(screenX + carW / 2 - 10, laneY - carH / 2 - 3, 8, 4);
+          ctx.fillRect(screenX + carW / 2 - 10, laneY + carH / 2 - 1, 8, 4);
+
+          // Nitro effect
+          if (rs.player.combo >= 3) {
+            const colors = rs.player.combo >= 8 ? ['#ffd700', '#ff6600', '#ff0000'] :
+              rs.player.combo >= 5 ? ['#00ffff', '#0088ff', '#0044aa'] :
+                ['#ff6600', '#ff3300', '#ff0000'];
+            for (let f = 0; f < 3; f++) {
+              ctx.fillStyle = colors[f];
+              ctx.globalAlpha = 0.4 + Math.random() * 0.3;
+              const flameL = 10 + Math.random() * 15 + rs.player.combo * 2;
+              ctx.beginPath();
+              ctx.ellipse(screenX - carW / 2 - flameL / 2 - 2, laneY + (f - 1) * 5, flameL, 3 + Math.random() * 2, 0, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+          }
+        } else {
+          // AI car
+          const aiColors = ['#cc4444', '#44aa44', '#aa44aa'];
+          ctx.fillStyle = aiColors[allSorted.filter(x => !x.isPlayer).indexOf(r) % 3];
+          ctx.beginPath();
+          ctx.roundRect(screenX - carW / 2, laneY - carH / 2, carW, carH, 4);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.3)';
+          ctx.fillRect(screenX + carW / 4 - 2, laneY - carH / 2 + 2, 8, carH - 4);
+        }
+
+        // Name
+        ctx.fillStyle = r.isPlayer ? '#00d4ff' : '#aaa';
+        ctx.font = r.isPlayer ? 'bold 12px sans-serif' : '10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(r.name, screenX, laneY - carH / 2 - 6);
+      });
+
+      // Progress bar at top
+      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.fillRect(20, 10, W - 40, 24);
+      ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+      ctx.strokeRect(20, 10, W - 40, 24);
+
+      // Finish flag
+      ctx.fillStyle = '#ffd700';
+      ctx.font = '14px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('🏁', W - 24, 27);
+
+      // All racers on progress bar
+      const barW = W - 80;
+      allSorted.forEach(r => {
+        const prog = Math.min(r.pos / rs.dist, 1);
+        const bx = 30 + prog * barW;
+        ctx.fillStyle = r.isPlayer ? '#00d4ff' : '#ff6666';
+        ctx.beginPath();
+        ctx.arc(bx, 22, r.isPlayer ? 6 : 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Speed text in corner
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(W - 140, H - 40, 130, 32);
+      ctx.fillStyle = '#00d4ff';
+      ctx.font = 'bold 18px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(Math.round(rs.player.speed) + ' км/ч', W - 20, H - 16);
+
+      // Combo display
+      if (rs.player.combo >= 3) {
+        const comboColors = rs.player.combo >= 8 ? '#ffd700' : rs.player.combo >= 5 ? '#00d4ff' : '#ff6600';
+        ctx.fillStyle = comboColors;
+        ctx.font = `bold ${20 + rs.player.combo}px sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.fillText(`🔥 COMBO ×${rs.player.combo}`, 20, H - 16);
+      }
+    }
+
+    // ===================== UTILS =====================
+    function addLog(msg, cls = '') {
+      const el = document.getElementById('raceLog');
+      const div = document.createElement('div');
+      div.className = cls;
+      div.textContent = msg;
+      el.prepend(div);
+      if (el.children.length > 50) el.removeChild(el.lastChild);
+    }
+
+    // ===================== INIT =====================
+    function init() {
+      renderCarRoster();
+      renderSeasonMap();
+      renderCarSelect();
+      renderTrackSelect();
+      renderUpgrades();
+      document.getElementById('hudCoins').textContent = gameState.coins;
+
+      // Pre-draw empty canvas
+      const canvas = document.getElementById('raceCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#1a1a2e';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#00d4ff';
+      ctx.font = '24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🏎️ Нажмите «НАЧАТЬ ГОНКУ» для старта!', canvas.width / 2, canvas.height / 2);
+    }
+
+    // roundRect polyfill
+    if (!CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+        if (typeof r === 'number') r = { tl: r, tr: r, br: r, bl: r };
+        this.moveTo(x + r.tl, y);
+        this.lineTo(x + w - r.tr, y);
+        this.quadraticCurveTo(x + w, y, x + w, y + r.tr);
+        this.lineTo(x + w, y + h - r.br);
+        this.quadraticCurveTo(x + w, y + h, x + w - r.br, y + h);
+        this.lineTo(x + r.bl, y + h);
+        this.quadraticCurveTo(x, y + h, x, y + h - r.bl);
+        this.lineTo(x, y + r.tl);
+        this.quadraticCurveTo(x, y, x + r.tl, y);
+        this.closePath();
+      };
+    }
+
+    init();
+  </script>
+</body>
+
+</html>

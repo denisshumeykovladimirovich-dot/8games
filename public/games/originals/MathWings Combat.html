@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>MathWings Combat - Аркадный авиасим</title>
+  <script src="edu-bridge.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0a0e1a;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      width: 100vw;
+      -webkit-user-select: none;
+      user-select: none;
+      color: #fff;
+    }
+
+    canvas {
+      display: block;
+      touch-action: none;
+    }
+  </style>
+  <script type="text/javascript" nonce="4bba9894b1404674aaa51c4af44"
+    src="//local.adguard.org?ts=1771923594044&amp;type=content-script&amp;dmn=ppl-ai-code-interpreter-files.s3.amazonaws.com&amp;url=https%3A%2F%2Fppl-ai-code-interpreter-files.s3.amazonaws.com%2Fweb%2Fdirect-files%2F7126b268912c3928275eff5da262d4e2%2Fe56f94f0-d527-48c0-9209-177ec41bd0d2%2Fcanvas-app%2Findex.html%3Fresponse-content-disposition%3Dattachment%253B%2520filename%253DMathWings%2520Combat.html%253B%2520filename%252A%253DUTF-8%2527%2527MathWings%252520Combat.html%26AWSAccessKeyId%3DASIA2F3EMEYE3KOQYH4D%26Signature%3DrOwcBQXdBwhtg8nCUYkIIzOGxIE%253D%26x-amz-security-token%3DIQoJb3JpZ2luX2VjECkaCXVzLWVhc3QtMSJIMEYCIQDE8k1RIsrT6DEXHsKtzYZjqJ%252F7LXcqVT6qlTTmvnyg0QIhALNW2tGDu6RDzArg6Pu%252B%252B0OdbjJteQQffrSBO0ZB3jr6KvwECPL%252F%252F%252F%252F%252F%252F%252F%252F%252F%252FwEQARoMNjk5NzUzMzA5NzA1IgyNmOprH0yJlBaVrYsq0AR5yg2eyPB%252B%252FgRoMyZ877bRxwV0g3pywxR5GGG%252FE88S5hgkiYjdA1E2a9Krot2S2DW2fqKKUPtJ3Zjy4gL0aN42eV6MFYi1uBcbxloL638pF0RyiM9kPPxEYQSitxHTzEMxvB6gKEq4Fz7w4WfpEgmQYh%252B7DB7355Bp%252Fa6WUsBcHHAYgbkDMoCb2V2NWl7jrwKF8N30DsyFRuUsjtPp1PEPR3ehNbDS61Piz05qVaw5VATCeGHzduqLa%252BdjbJZrDkfMOePJ9rzWfbt9rM4piF8JLIucBL28KrUtC5oBsEhPV7DZ2Ojr3u7u5lo7awX8XUocBrTF9H7smfVwLrqIgW8%252FW6%252B6oSpZZ7aA15lMeZcCY8CpAAQn4JarblpD%252FAq5jFwgda%252FrCXZlt1UmNC5ppYrCCZxl54u9v9gATYlNXjQo%252FoVnvQ9lnsh08zT5sCXtsj7ViuwhUf7tJETeZhg8W3FcHs33gqnDFif%252Fzgp8O8PFBNzJWFMM6sIFceQLHV8HVbv2bYCzEb9fOsTS40WEaruEAk1QA%252FjLhrrRKgQBFZJ2SE166X6DI2IUhQhO2t9f%252FapD2BehQ184DRZhyqrOEzdzSemwg6xIy%252BKpjBfNaDRthRAXUWyOc1Wjw7%252F4bW9Crxq7kvgNCrxk2HaLiSXvSs2O0df0FiuW4AxoOGiCLzAojk5VaXDg9Px8qdWpBzj8TJbOr2JXaIW59fyIFiz4%252FxbAwr5%252BTSSRpQ8iBgN0%252F%252FDNhcnx%252BSCZGmwa8HwfEgkWZ658jFmsImAWY27jH5QSVViqMMPC9cwGOpcBtUYx3GvnaPnwHtqaeEqRhKHKKizO2ZJjjJ9N0FLLrWtjPKlkKtW%252BQpv7qjxXeJ58vTG8%252BSlBJhPYT4cLufSQtr31FWQ5Nh8FCAEFiqu8PwWNk9aC%252BI%252BcPBOnUjl8FSyHiDbiFJcgEDuyIdYXhS65VNgnsWXopiCTGfULny8eGesm021Hjsoo6MAqgwXrmfPfDIojIp8w1g%253D%253D%26Expires%3D1771924799&amp;app=comet.exe&amp;css=3&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1"></script>
+  <script type="text/javascript" nonce="4bba9894b1404674aaa51c4af44"
+    src="//local.adguard.org?ts=1771923594044&amp;name=AdGuard%20Extra&amp;name=AdGuard%20Popup%20Blocker&amp;type=user-script"></script>
+</head>
+
+<body>
+  <canvas id="gc"></canvas>
+  <script>
+    "use strict";
+    var C = document.getElementById('gc'), ctx = C.getContext('2d');
+    var W = 960, H = 540;
+    function resize() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var asp = 960 / 540;
+      var mW = window.innerWidth, mH = window.innerHeight;
+      if (mW / mH > asp) { H = mH; W = H * asp; } else { W = mW; H = W / asp; }
+      C.style.width = W + 'px'; C.style.height = H + 'px';
+      C.width = W * dpr; C.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize(); window.addEventListener('resize', resize);
+
+    var ST = { MENU: 0, GRADES: 1, MISSIONS: 2, BRIEFING: 3, PLAY: 4, MATH: 5, COMPLETE: 6, FAIL: 7, STATS: 8 };
+    var state = ST.MENU, grade = 1, mission = 0;
+
+    var GRADES = [
+      { n: '1 класс', t: 'Сложение/вычитание до 20', c: '#4CAF50' },
+      { n: '2 класс', t: 'До 100, начало умножения', c: '#2196F3' },
+      { n: '3 класс', t: 'Умножение/деление, порядок', c: '#FF9800' },
+      { n: '4 класс', t: 'Большие числа, дроби', c: '#9C27B0' },
+      { n: '5 класс', t: 'Десятичные, проценты, уравнения', c: '#F44336' }
+    ];
+
+    var MISSIONS = [
+      { n: 'Первый вылет', t: 'Патруль', tgts: 3, time: 90 },
+      { n: 'Воздушная угроза', t: 'Перехват', tgts: 5, time: 100 },
+      { n: 'Наземные цели', t: 'Бомбардировка', tgts: 4, time: 85 },
+      { n: 'Сопровождение', t: 'Эскорт транспорта', tgts: 6, time: 110 },
+      { n: 'Оборона базы', t: 'ПВО', tgts: 7, time: 95 },
+      { n: 'Глубокий рейд', t: 'Штурмовка', tgts: 8, time: 120 },
+      { n: 'Ночной перехват', t: 'Ночной бой', tgts: 6, time: 100 },
+      { n: 'Морской бой', t: 'Атака флота', tgts: 9, time: 130 },
+      { n: 'Прорыв обороны', t: 'Штурм', tgts: 10, time: 140 },
+      { n: 'Финальная битва', t: 'Босс', tgts: 12, time: 150 }
+    ];
+
+    var maxUnlocked = [0, 0, 0, 0, 0];
+    var player = { x: 480, y: 400, vx: 0, vy: 0, hp: 100, maxHp: 100, angle: 0, speed: 3, missiles: 20 };
+    var enemies = [], missiles = [], explosions = [], targets = [], clouds = [];
+    var timer = 0, timeLimit = 0, targetsLeft = 0;
+    var score = 0, combo = 0, streak = 0, bestStreak = 0, totalCorrect = 0, totalWrong = 0;
+    var mathQ = null, mathA = [], mathC = 0, mathT = 0, mathTL = 12;
+    var mathFB = '', mathFBT = 0;
+    var shakeT = 0, shakeX = 0, shakeY = 0;
+    var selectedEnemy = null;
+    var camX = 0, camY = 0;
+    var stars = [];
+    for (var i = 0; i < 100; i++)stars.push({ x: Math.random() * 960, y: Math.random() * 540, s: 0.5 + Math.random() * 1.5, a: 0.3 + Math.random() * 0.7 });
+
+    for (var ci = 0; ci < 15; ci++)clouds.push({ x: Math.random() * 960, y: Math.random() * 540, s: 30 + Math.random() * 50, vx: 0.2 + Math.random() * 0.5 });
+
+    function ri(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+    function shuffleA(arr) { for (var i = arr.length - 1; i > 0; i--) { var j = ri(0, i);[arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+
+    function genMath(g) {
+      const task = EduBridge.generateTask();
+      mathQ = task.question;
+      mathA = task.options;
+      mathC = task.options.indexOf(task.answer);
+      mathT = 0;
+      mathTL = 12;
+    }
+
+    function startMission(g, m) {
+      grade = g; mission = m;
+      var ms = MISSIONS[m];
+      timeLimit = ms.time; timer = timeLimit;
+      targetsLeft = ms.tgts;
+      player.x = 480; player.y = 400; player.vx = 0; player.vy = 0; player.hp = player.maxHp; player.angle = -Math.PI / 2; player.missiles = 20;
+      enemies = []; missiles = []; explosions = []; targets = [];
+      for (var i = 0; i < ms.tgts; i++) {
+        var ex = ri(100, 860), ey = ri(50, 300);
+        enemies.push({ x: ex, y: ey, hp: 30, maxHp: 30, vx: ri(-1, 1) * 0.5, vy: 0.3 + Math.random() * 0.5, type: ri(0, 1) });
+      }
+      score = 0; combo = 0; streak = 0; totalCorrect = 0; totalWrong = 0;
+      state = ST.PLAY;
+    }
+
+    function launchMissile(tx, ty) {
+      if (player.missiles <= 0) return;
+      player.missiles--;
+      var dx = tx - player.x, dy = ty - player.y, d = Math.sqrt(dx * dx + dy * dy);
+      missiles.push({ x: player.x, y: player.y, vx: dx / d * 8, vy: dy / d * 8, target: { x: tx, y: ty } });
+    }
+
+    function explode(x, y) {
+      for (var i = 0; i < 15; i++) {
+        var a = Math.random() * Math.PI * 2, sp = 1 + Math.random() * 3;
+        explosions.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 30, maxLife: 30 });
+      }
+    }
+
+    function dmgEnemy(e) {
+      selectedEnemy = e;
+      genMath(grade);
+      state = ST.MATH;
+    }
+
+    function answerMath(idx) {
+      mathT = 0;
+      if (idx === mathC) {
+        mathFB = 'ВЕРНО!'; mathFBT = 40; combo++; streak++; totalCorrect++;
+        if (streak > bestStreak) bestStreak = streak;
+        score += 15 * combo;
+        if (selectedEnemy) {
+          selectedEnemy.hp -= 30;
+          if (selectedEnemy.hp <= 0) {
+            explode(selectedEnemy.x, selectedEnemy.y);
+            enemies = enemies.filter(en => en !== selectedEnemy);
+            targetsLeft--;
+          }
+          selectedEnemy = null;
+        }
+        state = ST.PLAY;
+      } else {
+        mathFB = 'ОШИБКА!'; mathFBT = 40; combo = 0; streak = 0; totalWrong++;
+        timer = Math.max(0, timer - 15);
+        shakeT = 25;
+        state = ST.PLAY;
+      }
+    }
+
+    function update(dt) {
+      if (state === ST.PLAY) {
+        timer = Math.max(0, timer - dt);
+        if (timer <= 0 && targetsLeft > 0) { state = ST.FAIL; return; }
+        if (targetsLeft <= 0 && enemies.length === 0) { state = ST.COMPLETE; return; }
+
+        var keys = keysDown;
+        if (keys['ArrowLeft'] || keys['a'] || keys['A']) player.angle -= 0.05;
+        if (keys['ArrowRight'] || keys['d'] || keys['D']) player.angle += 0.05;
+        if (keys['ArrowUp'] || keys['w'] || keys['W']) player.speed = Math.min(5, player.speed + 0.1);
+        if (keys['ArrowDown'] || keys['s'] || keys['S']) player.speed = Math.max(1, player.speed - 0.1);
+
+        player.vx = Math.cos(player.angle) * player.speed;
+        player.vy = Math.sin(player.angle) * player.speed;
+        player.x += player.vx; player.y += player.vy;
+        if (player.x < 0) player.x = 960; if (player.x > 960) player.x = 0;
+        if (player.y < 0) player.y = 540; if (player.y > 540) player.y = 0;
+
+        enemies.forEach(e => {
+          e.x += e.vx; e.y += e.vy;
+          if (e.x < 0 || e.x > 960) e.vx *= -1;
+          if (e.y < 50 || e.y > 300) e.vy *= -1;
+        });
+
+        missiles.forEach(m => {
+          m.x += m.vx; m.y += m.vy;
+        });
+        missiles = missiles.filter(m => m.x >= 0 && m.x <= 960 && m.y >= 0 && m.y <= 540);
+
+        for (var mi = missiles.length - 1; mi >= 0; mi--) {
+          var m = missiles[mi];
+          for (var ei = enemies.length - 1; ei >= 0; ei--) {
+            var e = enemies[ei];
+            var dx = m.x - e.x, dy = m.y - e.y;
+            if (dx * dx + dy * dy < 400) {
+              missiles.splice(mi, 1);
+              dmgEnemy(e);
+              break;
+            }
+          }
+        }
+
+        explosions.forEach(ex => { ex.x += ex.vx; ex.y += ex.vy; ex.life--; });
+        explosions = explosions.filter(ex => ex.life > 0);
+
+        clouds.forEach(cl => { cl.x += cl.vx; if (cl.x > 960) cl.x = -cl.s; });
+
+        if (mathFBT > 0) mathFBT--;
+        if (shakeT > 0) { shakeT--; shakeX = (Math.random() - 0.5) * 10; shakeY = (Math.random() - 0.5) * 10; }
+        else { shakeX = 0; shakeY = 0; }
+      }
+      if (state === ST.MATH) {
+        mathT += dt;
+        if (mathT > mathTL) { answerMath(-1); }
+      }
+    }
+
+    var keysDown = {};
+    window.addEventListener('keydown', e => {
+      keysDown[e.key] = true;
+      if (state === ST.PLAY && e.key === ' ') {
+        if (enemies.length > 0) {
+          var tgt = enemies[0];
+          launchMissile(tgt.x, tgt.y);
+        }
+      }
+      if (state === ST.MATH) {
+        if (e.key === '1' || e.key === 'a' || e.key === 'A') answerMath(0);
+        if (e.key === '2' || e.key === 'b' || e.key === 'B') answerMath(1);
+        if (e.key === '3' || e.key === 'c' || e.key === 'C') answerMath(2);
+        if (e.key === '4' || e.key === 'd' || e.key === 'D') answerMath(3);
+      }
+      if (state === ST.COMPLETE || state === ST.FAIL) {
+        if (e.key === 'r' || e.key === 'R') startMission(grade, mission);
+        if (e.key === 'Escape') { state = ST.MISSIONS; }
+      }
+      if (state === ST.MISSIONS && e.key === 'Escape') state = ST.GRADES;
+      if (state === ST.GRADES && e.key === 'Escape') state = ST.MENU;
+    });
+    window.addEventListener('keyup', e => { keysDown[e.key] = false; });
+
+    C.addEventListener('click', e => {
+      var rect = C.getBoundingClientRect();
+      var mx = (e.clientX - rect.left) * (960 / rect.width);
+      var my = (e.clientY - rect.top) * (540 / rect.height);
+      if (state === ST.MENU) {
+        if (inRect(mx, my, 360, 220, 240, 50)) state = ST.GRADES;
+        if (inRect(mx, my, 360, 290, 240, 50)) state = ST.STATS;
+      }
+      if (state === ST.GRADES) {
+        for (var gi = 0; gi < 5; gi++) {
+          if (inRect(mx, my, 60, 60 + gi * 90, 840, 80)) { grade = gi + 1; state = ST.MISSIONS; break; }
+        }
+      }
+      if (state === ST.MISSIONS) {
+        for (var mi = 0; mi < 10; mi++) {
+          var col = mi % 5, row = Math.floor(mi / 5);
+          var bx = 60 + col * 172, by = 80 + row * 200;
+          if (inRect(mx, my, bx, by, 160, 180)) {
+            if (mi <= maxUnlocked[grade - 1]) { mission = mi; state = ST.BRIEFING; }
+            break;
+          }
+        }
+      }
+      if (state === ST.BRIEFING) {
+        if (inRect(mx, my, 360, 400, 240, 50)) startMission(grade, mission);
+      }
+      if (state === ST.MATH) {
+        for (var ai = 0; ai < 4; ai++) {
+          var ay = 180 + ai * 70;
+          if (inRect(mx, my, 240, ay, 480, 60)) { answerMath(ai); break; }
+        }
+      }
+      if (state === ST.COMPLETE || state === ST.FAIL) {
+        if (inRect(mx, my, 300, 420, 160, 50)) startMission(grade, mission);
+        if (inRect(mx, my, 500, 420, 160, 50)) state = ST.MISSIONS;
+      }
+      if (state === ST.STATS && inRect(mx, my, 420, 480, 120, 40)) state = ST.MENU;
+    });
+
+    function inRect(x, y, rx, ry, rw, rh) { return x >= rx && x <= rx + rw && y >= ry && y <= ry + rh; }
+
+    function drawSky() {
+      var grad = ctx.createLinearGradient(0, 0, 0, 540);
+      grad.addColorStop(0, '#0d1b2a');
+      grad.addColorStop(1, '#1b263b');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 960, 540);
+      stars.forEach(st => {
+        ctx.fillStyle = 'rgba(255,255,255,' + st.a + ')';
+        ctx.beginPath(); ctx.arc(st.x, st.y, st.s, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    function drawClouds() {
+      clouds.forEach(cl => {
+        ctx.fillStyle = 'rgba(255,255,255,0.15)';
+        ctx.beginPath();
+        ctx.ellipse(cl.x, cl.y, cl.s, cl.s * 0.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function drawPlayer() {
+      ctx.save();
+      ctx.translate(player.x, player.y);
+      ctx.rotate(player.angle);
+      ctx.fillStyle = '#4CAF50';
+      ctx.beginPath();
+      ctx.moveTo(20, 0);
+      ctx.lineTo(-15, 10);
+      ctx.lineTo(-10, 0);
+      ctx.lineTo(-15, -10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#2E7D32';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawEnemies() {
+      enemies.forEach(e => {
+        ctx.fillStyle = e.type === 0 ? '#F44336' : '#FF9800';
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#B71C1C';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#FFF';
+        ctx.fillRect(e.x - 20, e.y - 25, 40, 4);
+        ctx.fillStyle = '#4CAF50';
+        ctx.fillRect(e.x - 20, e.y - 25, 40 * (e.hp / e.maxHp), 4);
+      });
+    }
+
+    function drawMissiles() {
+      missiles.forEach(m => {
+        ctx.fillStyle = '#FFEB3B';
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function drawExplosions() {
+      explosions.forEach(ex => {
+        var r = 255, g = Math.floor(150 * (ex.life / ex.maxLife)), b = 0;
+        ctx.fillStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + (ex.life / ex.maxLife) + ')';
+        ctx.beginPath();
+        ctx.arc(ex.x, ex.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function drawHUD() {
+      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.fillRect(10, 10, 300, 80);
+      ctx.fillStyle = '#FFF';
+      ctx.font = '16px sans-serif';
+      ctx.fillText('HP: ' + Math.floor(player.hp) + '/' + player.maxHp, 20, 30);
+      ctx.fillText('Ракеты: ' + player.missiles, 20, 50);
+      ctx.fillText('Осталось целей: ' + targetsLeft, 20, 70);
+      ctx.fillText('Время: ' + Math.ceil(timer), 200, 30);
+      ctx.fillText('Счёт: ' + score, 200, 50);
+      ctx.fillText('Комбо: ×' + combo, 200, 70);
+    }
+
+    function drawText(txt, x, y, sz, col, al) {
+      ctx.fillStyle = col;
+      ctx.font = sz + 'px sans-serif';
+      ctx.textAlign = al || 'center';
+      ctx.fillText(txt, x, y);
+    }
+
+    function drawBtn(txt, x, y, w, h, col) {
+      ctx.fillStyle = col;
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = '#FFF';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, w, h);
+      drawText(txt, x + w / 2, y + h / 2 + 6, 20, '#FFF', 'center');
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, 960, 540);
+      ctx.save();
+      ctx.translate(shakeX, shakeY);
+
+      if (state === ST.MENU) {
+        drawSky();
+        drawText('MATHWINGS COMBAT', 480, 100, 48, '#FFF');
+        drawText('Аркадный авиасим с математикой', 480, 150, 18, '#AAA');
+        drawBtn('ИГРАТЬ', 360, 220, 240, 50, '#4CAF50');
+        drawBtn('СТАТИСТИКА', 360, 290, 240, 50, '#2196F3');
+      }
+
+      if (state === ST.GRADES) {
+        drawSky();
+        drawText('ВЫБОР КЛАССА', 480, 40, 36, '#FFF');
+        GRADES.forEach((gr, gi) => {
+          var gy = 60 + gi * 90;
+          ctx.fillStyle = gr.c;
+          ctx.fillRect(60, gy, 840, 80);
+          ctx.strokeStyle = '#FFF';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(60, gy, 840, 80);
+          drawText(gr.n, 100, gy + 30, 24, '#FFF', 'left');
+          drawText(gr.t, 100, gy + 55, 14, '#EEE', 'left');
+        });
+      }
+
+      if (state === ST.MISSIONS) {
+        drawSky();
+        drawText('МИССИИ - ' + GRADES[grade - 1].n, 480, 40, 32, '#FFF');
+        for (var mi = 0; mi < 10; mi++) {
+          var col = mi % 5, row = Math.floor(mi / 5);
+          var bx = 60 + col * 172, by = 80 + row * 200;
+          var ms = MISSIONS[mi];
+          var locked = mi > maxUnlocked[grade - 1];
+          ctx.fillStyle = locked ? '#333' : '#1E88E5';
+          ctx.fillRect(bx, by, 160, 180);
+          ctx.strokeStyle = '#FFF';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(bx, by, 160, 180);
+          if (locked) {
+            drawText('🔒', bx + 80, by + 90, 48, '#FFF');
+          } else {
+            drawText(ms.n, bx + 80, by + 30, 16, '#FFF');
+            drawText(ms.t, bx + 80, by + 55, 12, '#CCC');
+            drawText('Целей: ' + ms.tgts, bx + 80, by + 80, 12, '#FFF');
+            drawText('Время: ' + ms.time + 'с', bx + 80, by + 100, 12, '#FFF');
+          }
+        }
+      }
+
+      if (state === ST.BRIEFING) {
+        drawSky();
+        var ms = MISSIONS[mission];
+        drawText('БРИФИНГ', 480, 80, 36, '#FFF');
+        drawText('Миссия: ' + ms.n, 480, 140, 24, '#FFF');
+        drawText('Тип: ' + ms.t, 480, 180, 18, '#AAA');
+        drawText('Уничтожить целей: ' + ms.tgts, 480, 220, 18, '#FFF');
+        drawText('Лимит времени: ' + ms.time + ' сек', 480, 250, 18, '#FFF');
+        drawText('Управление: ← → (поворот), ↑ ↓ (скорость), Пробел (пуск)', 480, 310, 14, '#CCC');
+        drawText('При попадании ракеты в цель — решай пример', 480, 340, 14, '#CCC');
+        drawBtn('ВЫЛЕТ', 360, 400, 240, 50, '#4CAF50');
+      }
+
+      if (state === ST.PLAY) {
+        drawSky();
+        drawClouds();
+        drawPlayer();
+        drawEnemies();
+        drawMissiles();
+        drawExplosions();
+        drawHUD();
+        if (mathFBT > 0) {
+          var col = mathFB === 'ВЕРНО!' ? '#4CAF50' : '#F44336';
+          drawText(mathFB, 480, 270, 48, col);
+        }
+      }
+
+      if (state === ST.MATH) {
+        drawSky();
+        ctx.fillStyle = 'rgba(0,0,0,0.8)';
+        ctx.fillRect(0, 0, 960, 540);
+        drawText('РЕШИТЕ ПРИМЕР', 480, 60, 32, '#FFF');
+        drawText(mathQ, 480, 120, 36, '#FFEB3B');
+        var tLeft = Math.max(0, mathTL - mathT);
+        drawText('Время: ' + tLeft.toFixed(1) + 'с', 480, 160, 18, tLeft < 3 ? '#F44336' : '#FFF');
+        for (var ai = 0; ai < 4; ai++) {
+          var ay = 180 + ai * 70;
+          var lbl = String.fromCharCode(65 + ai);
+          ctx.fillStyle = '#1E88E5';
+          ctx.fillRect(240, ay, 480, 60);
+          ctx.strokeStyle = '#FFF';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(240, ay, 480, 60);
+          drawText(lbl + ': ' + mathA[ai], 480, ay + 38, 20, '#FFF');
+        }
+      }
+
+      if (state === ST.COMPLETE) {
+        drawSky();
+        drawText('МИССИЯ ВЫПОЛНЕНА!', 480, 80, 42, '#4CAF50');
+        var starC = timer > timeLimit * 0.6 ? 3 : timer > timeLimit * 0.3 ? 2 : 1;
+        var starTxt = ''; for (var si = 0; si < starC; si++)starTxt += '⭐';
+        drawText(starTxt, 480, 140, 48, '#FFD700');
+        drawText('Счёт: ' + score, 480, 200, 24, '#FFF');
+        drawText('Правильно: ' + totalCorrect, 480, 230, 18, '#FFF');
+        drawText('Ошибок: ' + totalWrong, 480, 255, 18, '#FFF');
+        drawText('Точность: ' + Math.floor(totalCorrect / (totalCorrect + totalWrong || 1) * 100) + '%', 480, 280, 18, '#FFF');
+        drawText('Лучшая серия: ' + bestStreak, 480, 305, 18, '#FFF');
+        drawBtn('ПОВТОР', 300, 420, 160, 50, '#FF9800');
+        drawBtn('МИССИИ', 500, 420, 160, 50, '#2196F3');
+        if (mission < 9 && mission === maxUnlocked[grade - 1]) {
+          maxUnlocked[grade - 1]++;
+        }
+      }
+
+      if (state === ST.FAIL) {
+        drawSky();
+        drawText('МИССИЯ ПРОВАЛЕНА', 480, 100, 42, '#F44336');
+        drawText('Время истекло или HP=0', 480, 160, 20, '#FFF');
+        drawText('Осталось целей: ' + targetsLeft, 480, 200, 18, '#FFF');
+        drawBtn('ПОВТОР', 300, 420, 160, 50, '#FF9800');
+        drawBtn('МИССИИ', 500, 420, 160, 50, '#2196F3');
+      }
+
+      if (state === ST.STATS) {
+        drawSky();
+        drawText('СТАТИСТИКА', 480, 40, 36, '#FFF');
+        GRADES.forEach((gr, gi) => {
+          var gy = 80 + gi * 80;
+          drawText(gr.n, 100, gy + 20, 20, gr.c, 'left');
+          var prog = (maxUnlocked[gi] + 1) / 10 * 100;
+          ctx.fillStyle = '#333';
+          ctx.fillRect(100, gy + 30, 760, 20);
+          ctx.fillStyle = gr.c;
+          ctx.fillRect(100, gy + 30, 760 * prog / 100, 20);
+          ctx.strokeStyle = '#FFF';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(100, gy + 30, 760, 20);
+          drawText(Math.floor(prog) + '%', 870, gy + 45, 14, '#FFF', 'right');
+        });
+        drawBtn('НАЗАД', 420, 480, 120, 40, '#2196F3');
+      }
+
+      ctx.restore();
+    }
+
+    var lastT = 0;
+    function loop(t) {
+      var dt = (t - lastT) / 1000; lastT = t;
+      if (dt > 0.1) dt = 0.016;
+      update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+
+</html>

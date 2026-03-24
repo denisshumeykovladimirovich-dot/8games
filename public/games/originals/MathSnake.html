@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Snake 🐍</title>
+    <script src="edu-bridge.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            background: #0a3d0a;
+            color: #fff;
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center
+        }
+
+        canvas {
+            border-radius: 12px;
+            box-shadow: 0 0 40px rgba(0, 200, 50, .3)
+        }
+
+        .screen {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            background: rgba(5, 30, 5, .95);
+            transition: opacity .3s
+        }
+
+        .screen.hidden {
+            opacity: 0;
+            pointer-events: none
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px
+        }
+
+        .sub {
+            color: #8f8;
+            font-size: 1.1em;
+            margin-bottom: 30px
+        }
+
+        .btn {
+            padding: 14px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all .2s;
+            margin: 6px
+        }
+
+        .btn:hover {
+            transform: scale(1.05)
+        }
+
+        .btn-play {
+            background: linear-gradient(135deg, #00b894, #55efc4);
+            color: #1a1a2e
+        }
+
+        .btn-easy {
+            background: linear-gradient(135deg, #55efc4, #00b894);
+            color: #1a1a2e
+        }
+
+        .btn-med {
+            background: linear-gradient(135deg, #fdcb6e, #e17055);
+            color: #1a1a2e
+        }
+
+        .btn-hard {
+            background: linear-gradient(135deg, #e17055, #d63031);
+            color: #fff
+        }
+
+        .hud {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            font-size: 1em;
+            font-weight: 600;
+            z-index: 5;
+            background: rgba(0, 0, 0, .5);
+            padding: 8px 20px;
+            border-radius: 20px
+        }
+
+        .question {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.4em;
+            font-weight: 700;
+            z-index: 5;
+            background: rgba(0, 0, 0, .7);
+            padding: 10px 24px;
+            border-radius: 16px;
+            text-align: center
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 70px;
+            right: 15px;
+            display: grid;
+            grid-template-columns: 50px 50px 50px;
+            grid-template-rows: 50px 50px 50px;
+            gap: 4px;
+            z-index: 5
+        }
+
+        .controls button {
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.4em;
+            background: rgba(255, 255, 255, .15);
+            color: #fff;
+            cursor: pointer
+        }
+
+        .controls button:active {
+            background: rgba(255, 255, 255, .3)
+        }
+
+        .stats {
+            margin-top: 20px;
+            text-align: center;
+            line-height: 2
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="screen" id="titleScreen">
+        <h1>🐍 Math Snake</h1>
+        <p class="sub">Съешь правильный ответ — расти! Ошибся — потеряй хвост.</p>
+        <p style="color:#8f8;margin-bottom:20px">Выберите сложность:</p>
+        <div>
+            <button class="btn btn-easy" onclick="startGame('easy')">Лёгкий (до 10)</button>
+            <button class="btn btn-med" onclick="startGame('medium')">Средний (до 20)</button>
+            <button class="btn btn-hard" onclick="startGame('hard')">Сложный (до 50)</button>
+        </div>
+    </div>
+
+    <div class="screen hidden" id="gameOverScreen">
+        <h1 id="goTitle">🐍</h1>
+        <p class="sub" id="goSub"></p>
+        <div class="stats" id="goStats"></div>
+        <button class="btn btn-play" onclick="location.reload()">🔄 Ещё раз</button>
+    </div>
+
+    <div class="hud" id="hud" style="display:none">
+        <span>📏 Длина: <span id="hudLen">3</span></span>
+        <span>⭐ Счёт: <span id="hudScore">0</span></span>
+        <span>🔥 Комбо: <span id="hudCombo">x0</span></span>
+    </div>
+
+    <div class="question" id="question" style="display:none"></div>
+
+    <!-- Mobile controls -->
+    <div class="controls" id="mobileCtrl" style="display:none">
+        <div></div><button onclick="setDir(0,-1)">⬆</button>
+        <div></div>
+        <button onclick="setDir(-1,0)">⬅</button>
+        <div></div><button onclick="setDir(1,0)">➡</button>
+        <div></div><button onclick="setDir(0,1)">⬇</button>
+        <div></div>
+    </div>
+
+    <canvas id="c"></canvas>
+
+    <script>
+        const C = document.getElementById('c'), X = C.getContext('2d');
+        const CELL = 25;
+        let COLS, ROWS, W, H, game, timer;
+
+        function resize() {
+            COLS = Math.floor(Math.min(window.innerWidth - 20, 700) / CELL);
+            ROWS = Math.floor(Math.min(window.innerHeight - 120, 500) / CELL);
+            W = C.width = COLS * CELL; H = C.height = ROWS * CELL;
+        }
+        resize();
+
+        function randomFreeCell() {
+            let x, y, tries = 0;
+            do { x = Math.floor(Math.random() * COLS); y = Math.floor(Math.random() * ROWS); tries++; }
+            while (tries < 200 && game.snake.some(s => s.x === x && s.y === y));
+            return { x, y };
+        }
+
+        function spawnFood() {
+            const g = game;
+            const task = EduBridge.generateTask();
+            g.question = task.question; g.correctAns = task.answer;
+            document.getElementById('question').textContent = `${task.question} = ?`;
+
+            const answers = task.options;
+            g.food = answers.map(a => {
+                const p = randomFreeCell();
+                return { ...p, value: a, correct: a === task.answer };
+            });
+        }
+
+        function startGame(diff) {
+            resize();
+            document.getElementById('titleScreen').classList.add('hidden');
+            document.getElementById('hud').style.display = 'flex';
+            document.getElementById('question').style.display = 'block';
+            if ('ontouchstart' in window) document.getElementById('mobileCtrl').style.display = 'grid';
+
+            const cx = Math.floor(COLS / 2), cy = Math.floor(ROWS / 2);
+            game = {
+                diff,
+                snake: [{ x: cx, y: cy }, { x: cx - 1, y: cy }, { x: cx - 2, y: cy }],
+                dir: { x: 1, y: 0 }, nextDir: { x: 1, y: 0 },
+                food: [],
+                score: 0, combo: 0,
+                speed: diff === 'easy' ? 200 : diff === 'medium' ? 160 : 120,
+                state: 'playing',
+                particles: [],
+                flash: null,
+            };
+            spawnFood();
+            updateHUD();
+            clearInterval(timer);
+            timer = setInterval(tick, game.speed);
+            drawLoop();
+        }
+
+        function setDir(dx, dy) {
+            if (!game || game.state !== 'playing') return;
+            if (game.dir.x === -dx && game.dir.y === -dy) return; // no 180
+            game.nextDir = { x: dx, y: dy };
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'ArrowUp' || e.key === 'w') setDir(0, -1);
+            if (e.key === 'ArrowDown' || e.key === 's') setDir(0, 1);
+            if (e.key === 'ArrowLeft' || e.key === 'a') setDir(-1, 0);
+            if (e.key === 'ArrowRight' || e.key === 'd') setDir(1, 0);
+        });
+
+        function tick() {
+            const g = game; if (g.state !== 'playing') return;
+            g.dir = g.nextDir;
+            const head = { x: g.snake[0].x + g.dir.x, y: g.snake[0].y + g.dir.y };
+
+            // Wall collision
+            if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) { gameOver(); return; }
+            // Self collision
+            if (g.snake.some(s => s.x === head.x && s.y === head.y)) { gameOver(); return; }
+
+            g.snake.unshift(head);
+
+            // Check food
+            let ate = false;
+            for (let i = g.food.length - 1; i >= 0; i--) {
+                const f = g.food[i];
+                if (f.x === head.x && f.y === head.y) {
+                    if (f.correct) {
+                        // Correct! Grow
+                        g.score += 10 * (1 + g.combo);
+                        g.combo++;
+                        g.flash = { color: '#55efc4', time: 10 };
+                        addParticles(head.x * CELL + CELL / 2, head.y * CELL + CELL / 2, '#55efc4', 8);
+                        ate = true;
+                    } else {
+                        // Wrong! Shrink
+                        g.combo = 0;
+                        g.flash = { color: '#e17055', time: 10 };
+                        if (g.snake.length > 2) { g.snake.pop(); g.snake.pop(); }
+                        addParticles(head.x * CELL + CELL / 2, head.y * CELL + CELL / 2, '#e17055', 6);
+                        if (g.snake.length <= 1) { gameOver(); return; }
+                    }
+                    spawnFood();
+                    updateHUD();
+                    break;
+                }
+            }
+            if (!ate) g.snake.pop();
+        }
+
+        function addParticles(x, y, color, n) {
+            for (let i = 0; i < n; i++)game.particles.push({ x, y, vx: (Math.random() - .5) * 6, vy: (Math.random() - .5) * 6, life: 20, color });
+        }
+
+        function updateHUD() {
+            document.getElementById('hudLen').textContent = game.snake.length;
+            document.getElementById('hudScore').textContent = game.score;
+            document.getElementById('hudCombo').textContent = game.combo > 0 ? `x${game.combo}` : '—';
+        }
+
+        function draw() {
+            X.fillStyle = '#0a3d0a'; X.fillRect(0, 0, W, H);
+
+            // Grid
+            X.strokeStyle = 'rgba(255,255,255,.04)'; X.lineWidth = 1;
+            for (let x = 0; x <= COLS; x++) { X.beginPath(); X.moveTo(x * CELL, 0); X.lineTo(x * CELL, H); X.stroke(); }
+            for (let y = 0; y <= ROWS; y++) { X.beginPath(); X.moveTo(0, y * CELL); X.lineTo(W, y * CELL); X.stroke(); }
+
+            // Flash
+            if (game.flash && game.flash.time > 0) {
+                X.fillStyle = game.flash.color; X.globalAlpha = game.flash.time / 20;
+                X.fillRect(0, 0, W, H); X.globalAlpha = 1;
+                game.flash.time--;
+            }
+
+            // Food
+            for (let f of game.food) {
+                const fx = f.x * CELL, fy = f.y * CELL;
+                X.fillStyle = 'rgba(253,203,110,.15)';
+                X.beginPath(); X.arc(fx + CELL / 2, fy + CELL / 2, CELL / 2 + 3, 0, Math.PI * 2); X.fill();
+                X.fillStyle = '#fdcb6e';
+                X.beginPath(); X.roundRect(fx + 2, fy + 2, CELL - 4, CELL - 4, 6); X.fill();
+                X.fillStyle = '#1a1a2e'; X.font = 'bold 13px sans-serif'; X.textAlign = 'center'; X.textBaseline = 'middle';
+                X.fillText(f.value, fx + CELL / 2, fy + CELL / 2);
+            }
+
+            // Snake
+            for (let i = game.snake.length - 1; i >= 0; i--) {
+                const s = game.snake[i];
+                const sx = s.x * CELL, sy = s.y * CELL;
+                const t = i / game.snake.length;
+                if (i === 0) {
+                    // Head
+                    X.fillStyle = '#00b894';
+                    X.beginPath(); X.roundRect(sx + 1, sy + 1, CELL - 2, CELL - 2, 8); X.fill();
+                    // Eyes
+                    X.fillStyle = '#fff';
+                    const ex = game.dir.x * 3, ey = game.dir.y * 3;
+                    X.beginPath(); X.arc(sx + CELL / 2 - 4 + ex, sy + CELL / 2 - 3 + ey, 3, 0, Math.PI * 2); X.fill();
+                    X.beginPath(); X.arc(sx + CELL / 2 + 4 + ex, sy + CELL / 2 - 3 + ey, 3, 0, Math.PI * 2); X.fill();
+                    X.fillStyle = '#1a1a2e';
+                    X.beginPath(); X.arc(sx + CELL / 2 - 4 + ex, sy + CELL / 2 - 3 + ey, 1.5, 0, Math.PI * 2); X.fill();
+                    X.beginPath(); X.arc(sx + CELL / 2 + 4 + ex, sy + CELL / 2 - 3 + ey, 1.5, 0, Math.PI * 2); X.fill();
+                } else {
+                    // Body — gradient from green to teal
+                    const g1 = Math.floor(184 - t * 60), g2 = Math.floor(148 + t * 50);
+                    X.fillStyle = `rgb(0,${g1},${g2})`;
+                    X.beginPath(); X.roundRect(sx + 2, sy + 2, CELL - 4, CELL - 4, 5); X.fill();
+                }
+            }
+
+            // Particles
+            for (let i = game.particles.length - 1; i >= 0; i--) {
+                const p = game.particles[i];
+                p.x += p.vx; p.y += p.vy; p.life--;
+                X.fillStyle = p.color; X.globalAlpha = p.life / 20;
+                X.beginPath(); X.arc(p.x, p.y, 3, 0, Math.PI * 2); X.fill();
+                if (p.life <= 0) game.particles.splice(i, 1);
+            }
+            X.globalAlpha = 1;
+        }
+
+        function drawLoop() {
+            if (!game || game.state !== 'playing') { return; }
+            draw();
+            requestAnimationFrame(drawLoop);
+        }
+
+        function gameOver() {
+            game.state = 'over'; clearInterval(timer);
+            document.getElementById('hud').style.display = 'none';
+            document.getElementById('question').style.display = 'none';
+            document.getElementById('mobileCtrl').style.display = 'none';
+            const s = document.getElementById('gameOverScreen');
+            s.classList.remove('hidden');
+            document.getElementById('goTitle').textContent = '💀 Конец!';
+            document.getElementById('goSub').textContent = 'Змейка столкнулась!';
+            document.getElementById('goStats').innerHTML =
+                `📏 Длина: ${game.snake.length}<br>⭐ Счёт: ${game.score}<br>🔥 Макс. комбо: ${game.combo}`;
+        }
+    </script>
+</body>
+
+</html>

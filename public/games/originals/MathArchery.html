@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Archery 🎯</title>
+    <script src="edu-bridge.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            background: linear-gradient(180deg, #87ceeb 0%, #e0f0ff 60%, #7ec850 60%, #5a9a3a 100%);
+            color: #fff;
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center
+        }
+
+        canvas {
+            border-radius: 12px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, .3)
+        }
+
+        .screen {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            background: rgba(20, 40, 80, .92);
+            transition: opacity .3s
+        }
+
+        .screen.hidden {
+            opacity: 0;
+            pointer-events: none
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px
+        }
+
+        .sub {
+            color: #aaa;
+            font-size: 1.1em;
+            margin-bottom: 30px
+        }
+
+        .btn {
+            padding: 14px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all .2s;
+            margin: 6px
+        }
+
+        .btn:hover {
+            transform: scale(1.05)
+        }
+
+        .btn-play {
+            background: linear-gradient(135deg, #e17055, #d63031);
+            color: #fff
+        }
+
+        .btn-easy {
+            background: linear-gradient(135deg, #55efc4, #00b894);
+            color: #1a1a2e
+        }
+
+        .btn-med {
+            background: linear-gradient(135deg, #fdcb6e, #e17055);
+            color: #1a1a2e
+        }
+
+        .btn-hard {
+            background: linear-gradient(135deg, #e17055, #d63031);
+            color: #fff
+        }
+
+        .hud {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            font-size: 1em;
+            font-weight: 600;
+            z-index: 5;
+            background: rgba(0, 0, 0, .5);
+            padding: 8px 20px;
+            border-radius: 20px
+        }
+
+        .question {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.6em;
+            font-weight: 700;
+            z-index: 5;
+            background: rgba(0, 0, 0, .6);
+            padding: 10px 24px;
+            border-radius: 16px;
+            color: #fdcb6e
+        }
+
+        .stats {
+            margin-top: 16px;
+            text-align: center;
+            line-height: 2;
+            font-size: 1.1em
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="screen" id="titleScreen">
+        <h1>🎯 Math Archery</h1>
+        <p class="sub">Стреляй из лука! Попади в правильный ответ!</p>
+        <div>
+            <button class="btn btn-easy" onclick="startGame('easy')">Лёгкий (до 10)</button>
+            <button class="btn btn-med" onclick="startGame('medium')">Средний (до 20)</button>
+            <button class="btn btn-hard" onclick="startGame('hard')">Сложный (до 50)</button>
+        </div>
+    </div>
+
+    <div class="screen hidden" id="gameOverScreen">
+        <h1 id="goTitle">🎯</h1>
+        <p class="sub" id="goSub"></p>
+        <div class="stats" id="goStats"></div>
+        <button class="btn btn-play" onclick="location.reload()">🔄 Ещё раз</button>
+    </div>
+
+    <div class="hud" id="hud" style="display:none">
+        <span>🏹 Стрелы: <span id="hudArrows">10</span></span>
+        <span>⭐ Счёт: <span id="hudScore">0</span></span>
+        <span>🎯 Попадания: <span id="hudHits">0</span>/<span id="hudShots">0</span></span>
+        <span>🔥 Комбо: <span id="hudCombo">x0</span></span>
+    </div>
+
+    <div class="question" id="question" style="display:none"></div>
+
+    <canvas id="c"></canvas>
+
+    <script>
+        const C = document.getElementById('c'), X = C.getContext('2d');
+        let W, H, game;
+
+        function resize() {
+            W = C.width = Math.min(window.innerWidth - 20, 800);
+            H = C.height = Math.min(window.innerHeight - 40, 550);
+        }
+        resize(); window.addEventListener('resize', resize);
+
+        function genMath(diff) {
+            let a, b, op, ans;
+            const max = diff === 'easy' ? 10 : diff === 'medium' ? 20 : 50;
+            const ops = ['+', '-']; if (diff === 'hard') ops.push('×');
+            op = ops[Math.floor(Math.random() * ops.length)];
+            if (op === '+') { a = Math.floor(Math.random() * max); b = Math.floor(Math.random() * (max - a)); ans = a + b; }
+            else if (op === '-') { a = Math.floor(Math.random() * max); b = Math.floor(Math.random() * (a + 1)); ans = a - b; }
+            else { a = Math.floor(Math.random() * 10) + 1; b = Math.floor(Math.random() * 10) + 1; ans = a * b; }
+            return { q: `${a} ${op} ${b} = ?`, a: ans };
+        }
+
+        function spawnTargets() {
+            const g = game;
+            const task = EduBridge.generateTask();
+            g.currentTask = task;
+            document.getElementById('question').textContent = task.question;
+
+            const answers = task.options;
+            g.targets = answers.map((a, i) => {
+                const baseY = 120 + i * (H - 180) / 4 + Math.random() * 30;
+                return {
+                    x: W * 0.5 + Math.random() * (W * 0.35),
+                    y: baseY,
+                    value: a,
+                    correct: a === task.answer,
+                    radius: 30,
+                    hit: false,
+                    bobPhase: Math.random() * Math.PI * 2,
+                    speed: g.diff === 'hard' ? 0.5 + Math.random() : 0,
+                };
+            });
+        }
+
+        function startGame(diff) {
+            document.getElementById('titleScreen').classList.add('hidden');
+            document.getElementById('hud').style.display = 'flex';
+            document.getElementById('question').style.display = 'block';
+
+            game = {
+                diff,
+                arrows: diff === 'easy' ? 15 : diff === 'medium' ? 12 : 10,
+                score: 0, combo: 0, maxCombo: 0,
+                hits: 0, shots: 0,
+                targets: [],
+                currentTask: null,
+                bow: { x: 80, y: H / 2, angle: 0, power: 0, charging: false, drawn: false },
+                arrow: null,
+                particles: [],
+                state: 'playing',
+                round: 0, maxRounds: 10,
+                wind: 0,
+            };
+            nextRound();
+            loop();
+        }
+
+        function nextRound() {
+            game.round++;
+            if (game.round > game.maxRounds || game.arrows <= 0) { endGame(); return; }
+            game.wind = (Math.random() - 0.5) * (game.diff === 'hard' ? 2 : game.diff === 'medium' ? 1 : 0);
+            game.arrow = null;
+            spawnTargets();
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('hudArrows').textContent = game.arrows;
+            document.getElementById('hudScore').textContent = game.score;
+            document.getElementById('hudHits').textContent = game.hits;
+            document.getElementById('hudShots').textContent = game.shots;
+            document.getElementById('hudCombo').textContent = game.combo > 0 ? `x${game.combo}` : '—';
+        }
+
+        // Aiming
+        C.addEventListener('mousemove', e => {
+            if (!game || game.state !== 'playing') return;
+            const r = C.getBoundingClientRect();
+            const mx = e.clientX - r.left, my = e.clientY - r.top;
+            game.bow.angle = Math.atan2(my - game.bow.y, mx - game.bow.x);
+        });
+
+        C.addEventListener('mousedown', e => {
+            if (!game || game.state !== 'playing' || game.arrow) return;
+            game.bow.charging = true; game.bow.power = 0;
+        });
+
+        C.addEventListener('mouseup', e => {
+            if (!game || !game.bow.charging) return;
+            shoot();
+        });
+
+        C.addEventListener('touchstart', e => {
+            if (!game || game.state !== 'playing' || game.arrow) return;
+            const t = e.touches[0], r = C.getBoundingClientRect();
+            game.bow.angle = Math.atan2(t.clientY - r.top - game.bow.y, t.clientX - r.left - game.bow.x);
+            game.bow.charging = true; game.bow.power = 0;
+        }, { passive: true });
+
+        C.addEventListener('touchmove', e => {
+            if (!game) return;
+            const t = e.touches[0], r = C.getBoundingClientRect();
+            game.bow.angle = Math.atan2(t.clientY - r.top - game.bow.y, t.clientX - r.left - game.bow.x);
+        }, { passive: true });
+
+        C.addEventListener('touchend', e => {
+            if (!game || !game.bow.charging) return;
+            shoot();
+        });
+
+        function shoot() {
+            const b = game.bow;
+            b.charging = false;
+            const spd = Math.min(b.power, 15) + 8;
+            game.arrow = { x: b.x, y: b.y, vx: Math.cos(b.angle) * spd, vy: Math.sin(b.angle) * spd, trail: [] };
+            game.arrows--; game.shots++;
+            updateHUD();
+        }
+
+        function addParticles(x, y, color, n) {
+            for (let i = 0; i < n; i++)game.particles.push({ x, y, vx: (Math.random() - .5) * 6, vy: (Math.random() - .5) * 6, life: 25, color });
+        }
+
+        function update() {
+            const g = game; if (g.state !== 'playing') return;
+
+            // Charging bow
+            if (g.bow.charging) { g.bow.power = Math.min(g.bow.power + 0.4, 15); }
+
+            // Targets bobbing
+            for (let t of g.targets) {
+                if (!t.hit) {
+                    t.bobPhase += 0.03;
+                    t.y += Math.sin(t.bobPhase) * 0.3;
+                    if (t.speed) t.x += Math.sin(t.bobPhase * 0.5) * t.speed;
+                }
+            }
+
+            // Arrow physics
+            if (g.arrow) {
+                const a = g.arrow;
+                a.trail.push({ x: a.x, y: a.y }); if (a.trail.length > 15) a.trail.shift();
+                a.x += a.vx; a.y += a.vy;
+                a.vy += 0.15; // gravity
+                a.vx += g.wind * 0.01; // wind
+
+                // Check target hits
+                for (let t of g.targets) {
+                    if (t.hit) continue;
+                    const dx = a.x - t.x, dy = a.y - t.y;
+                    if (dx * dx + dy * dy < t.radius * t.radius) {
+                        t.hit = true;
+                        if (t.correct) {
+                            g.score += 50 * (1 + g.combo); g.combo++; g.hits++;
+                            if (g.combo > g.maxCombo) g.maxCombo = g.combo;
+                            addParticles(t.x, t.y, '#55efc4', 12);
+                            g.arrow = null;
+                            setTimeout(() => nextRound(), 600);
+                        } else {
+                            g.combo = 0; g.score = Math.max(0, g.score - 20);
+                            addParticles(t.x, t.y, '#e17055', 8);
+                            g.arrow = null;
+                            if (g.arrows <= 0) { setTimeout(() => endGame(), 600); }
+                        }
+                        updateHUD();
+                        return;
+                    }
+                }
+
+                // Out of bounds
+                if (a.x > W + 50 || a.y > H + 50 || a.x < -50 || a.y < -50) {
+                    g.arrow = null; g.combo = 0; updateHUD();
+                    if (g.arrows <= 0) setTimeout(() => endGame(), 300);
+                }
+            }
+
+            // Particles
+            for (let i = g.particles.length - 1; i >= 0; i--) {
+                const p = g.particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.1; p.life--;
+                if (p.life <= 0) g.particles.splice(i, 1);
+            }
+        }
+
+        function draw() {
+            // Sky gradient
+            const grad = X.createLinearGradient(0, 0, 0, H);
+            grad.addColorStop(0, '#87ceeb'); grad.addColorStop(0.55, '#c8e6ff');
+            grad.addColorStop(0.55, '#7ec850'); grad.addColorStop(1, '#4a8a2a');
+            X.fillStyle = grad; X.fillRect(0, 0, W, H);
+
+            // Sun
+            X.fillStyle = 'rgba(255,220,100,.8)'; X.beginPath(); X.arc(W - 80, 60, 35, 0, Math.PI * 2); X.fill();
+            X.fillStyle = 'rgba(255,240,150,.3)'; X.beginPath(); X.arc(W - 80, 60, 55, 0, Math.PI * 2); X.fill();
+
+            // Clouds
+            X.fillStyle = 'rgba(255,255,255,.6)';
+            [W * 0.3, W * 0.6, W * 0.85].forEach((cx, i) => {
+                const cy = 30 + i * 15;
+                X.beginPath(); X.arc(cx, cy, 20, 0, Math.PI * 2); X.arc(cx + 20, cy - 5, 15, 0, Math.PI * 2); X.arc(cx - 15, cy + 2, 12, 0, Math.PI * 2); X.fill();
+            });
+
+            // Wind indicator
+            if (game.wind !== 0) {
+                X.fillStyle = 'rgba(255,255,255,.5)'; X.font = '14px sans-serif'; X.textAlign = 'center';
+                X.fillText(`💨 Ветер: ${game.wind > 0 ? '→' : '←'} ${Math.abs(game.wind).toFixed(1)}`, W / 2, H - 15);
+            }
+
+            // Targets
+            for (let t of game.targets) {
+                if (t.hit) {
+                    X.globalAlpha = 0.3;
+                    X.font = '16px sans-serif'; X.textAlign = 'center'; X.textBaseline = 'middle';
+                    X.fillStyle = t.correct ? '#55efc4' : '#e17055';
+                    X.fillText(t.correct ? '✓' : '✗', t.x, t.y);
+                    X.globalAlpha = 1;
+                    continue;
+                }
+                // Target circle
+                const r = t.radius;
+                X.fillStyle = '#fff'; X.beginPath(); X.arc(t.x, t.y, r, 0, Math.PI * 2); X.fill();
+                X.fillStyle = '#e17055'; X.beginPath(); X.arc(t.x, t.y, r * 0.75, 0, Math.PI * 2); X.fill();
+                X.fillStyle = '#fff'; X.beginPath(); X.arc(t.x, t.y, r * 0.5, 0, Math.PI * 2); X.fill();
+                X.fillStyle = '#e17055'; X.beginPath(); X.arc(t.x, t.y, r * 0.25, 0, Math.PI * 2); X.fill();
+                // Number
+                X.fillStyle = '#1a1a2e'; X.font = 'bold 16px sans-serif'; X.textAlign = 'center'; X.textBaseline = 'middle';
+                X.fillText(t.value, t.x, t.y);
+            }
+
+            // Bow
+            const b = game.bow;
+            X.save(); X.translate(b.x, b.y); X.rotate(b.angle);
+            // Bow body
+            X.strokeStyle = '#8B4513'; X.lineWidth = 4; X.lineCap = 'round';
+            X.beginPath(); X.arc(0, 0, 30, -0.8, 0.8); X.stroke();
+            // String
+            X.strokeStyle = '#ddd'; X.lineWidth = 2;
+            const drawBack = b.charging ? b.power : 0;
+            X.beginPath(); X.moveTo(30 * Math.cos(-0.8), 30 * Math.sin(-0.8));
+            X.lineTo(-drawBack, 0); X.lineTo(30 * Math.cos(0.8), 30 * Math.sin(0.8)); X.stroke();
+            // Arrow on bow
+            if (!game.arrow && !b.charging) {
+                X.strokeStyle = '#5a3a1a'; X.lineWidth = 2;
+                X.beginPath(); X.moveTo(-5, 0); X.lineTo(35, 0); X.stroke();
+                // Arrowhead
+                X.fillStyle = '#aaa'; X.beginPath(); X.moveTo(38, 0); X.lineTo(30, -4); X.lineTo(30, 4); X.fill();
+            }
+            if (b.charging) {
+                X.strokeStyle = '#5a3a1a'; X.lineWidth = 2;
+                X.beginPath(); X.moveTo(-drawBack - 5, 0); X.lineTo(35, 0); X.stroke();
+                X.fillStyle = '#aaa'; X.beginPath(); X.moveTo(38, 0); X.lineTo(30, -4); X.lineTo(30, 4); X.fill();
+                // Power bar
+                X.fillStyle = 'rgba(0,0,0,.4)'; X.fillRect(-5, 20, 50, 6);
+                X.fillStyle = b.power > 10 ? '#e17055' : '#55efc4'; X.fillRect(-5, 20, 50 * (b.power / 15), 6);
+            }
+            X.restore();
+
+            // Arrow in flight
+            if (game.arrow) {
+                const a = game.arrow;
+                // Trail
+                for (let i = 0; i < a.trail.length; i++) {
+                    const t = a.trail[i], alpha = i / a.trail.length * 0.5;
+                    X.fillStyle = `rgba(139,69,19,${alpha})`;
+                    X.beginPath(); X.arc(t.x, t.y, 1.5, 0, Math.PI * 2); X.fill();
+                }
+                // Arrow
+                const angle = Math.atan2(a.vy, a.vx);
+                X.save(); X.translate(a.x, a.y); X.rotate(angle);
+                X.strokeStyle = '#5a3a1a'; X.lineWidth = 2.5;
+                X.beginPath(); X.moveTo(-20, 0); X.lineTo(15, 0); X.stroke();
+                X.fillStyle = '#bbb'; X.beginPath(); X.moveTo(18, 0); X.lineTo(12, -4); X.lineTo(12, 4); X.fill();
+                // Fletching
+                X.fillStyle = '#e17055'; X.beginPath(); X.moveTo(-20, 0); X.lineTo(-16, -4); X.lineTo(-14, 0); X.fill();
+                X.beginPath(); X.moveTo(-20, 0); X.lineTo(-16, 4); X.lineTo(-14, 0); X.fill();
+                X.restore();
+            }
+
+            // Particles
+            for (let p of game.particles) {
+                X.fillStyle = p.color; X.globalAlpha = p.life / 25;
+                X.beginPath(); X.arc(p.x, p.y, 4 * (p.life / 25), 0, Math.PI * 2); X.fill();
+            }
+            X.globalAlpha = 1;
+
+            // Round
+            X.fillStyle = 'rgba(0,0,0,.4)'; X.font = '14px sans-serif'; X.textAlign = 'left';
+            X.fillText(`Раунд ${game.round}/${game.maxRounds}`, 10, H - 10);
+        }
+
+        function loop() {
+            if (!game || game.state !== 'playing') return;
+            update(); draw();
+            requestAnimationFrame(loop);
+        }
+
+        function endGame() {
+            game.state = 'over';
+            document.getElementById('hud').style.display = 'none';
+            document.getElementById('question').style.display = 'none';
+            const pct = game.shots > 0 ? Math.round(game.hits / game.shots * 100) : 0;
+            const s = document.getElementById('gameOverScreen');
+            s.classList.remove('hidden');
+            document.getElementById('goTitle').textContent = game.hits >= game.maxRounds / 2 ? '🏆 Отлично!' : '🎯 Конец!';
+            document.getElementById('goSub').textContent = `Точность: ${pct}%`;
+            document.getElementById('goStats').innerHTML =
+                `⭐ Счёт: ${game.score}<br>🎯 Попадания: ${game.hits}/${game.shots}<br>🔥 Макс. комбо: x${game.maxCombo}<br>🏹 Раундов: ${game.round - 1}/${game.maxRounds}`;
+        }
+    </script>
+</body>
+
+</html>
